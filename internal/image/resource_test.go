@@ -108,7 +108,11 @@ func TestAccImageResource_importNotFound(t *testing.T) {
 			{
 				Config: testAccImageResourceImportNotFound,
 				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr("cobbler_image.notfound", "name", "foo-resource-image-import-not-found"),
+					resource.TestCheckResourceAttr(
+						"cobbler_image.notfound",
+						"name",
+						"foo-resource-image-import-not-found",
+					),
 				),
 			},
 			{

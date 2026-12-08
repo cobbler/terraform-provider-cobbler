@@ -32,17 +32,24 @@ func NewResource() resource.Resource {
 	return &NetworkInterfaceResource{}
 }
 
-func (r *NetworkInterfaceResource) Metadata(_ context.Context, req resource.MetadataRequest, resp *resource.MetadataResponse) {
+func (r *NetworkInterfaceResource) Metadata(
+	_ context.Context,
+	req resource.MetadataRequest,
+	resp *resource.MetadataResponse,
+) {
 	resp.TypeName = req.ProviderTypeName + "_network_interface"
 }
 
 func (r *NetworkInterfaceResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		Description: "`cobbler_network_interface` manages a network interface attached to a Cobbler system (Cobbler 4.0.0+).",
+		Description: "`cobbler_network_interface` manages a network interface attached to a Cobbler system " +
+			"(Cobbler 4.0.0+).",
 		Attributes: map[string]schema.Attribute{
 			"name": schema.StringAttribute{
-				Description: "The interface's name. Network interfaces are a flat, top-level Cobbler collection, so this must be globally unique across all systems (e.g. `eth0-mybox`), not just unique to `system`. Changing this forces a new resource.",
-				Required:    true,
+				Description: "The interface's name. Network interfaces are a flat, top-level Cobbler collection, " +
+					"so this must be globally unique across all systems (e.g. `eth0-mybox`), not just unique to " +
+					"`system`. Changing this forces a new resource.",
+				Required: true,
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
 				},
@@ -55,8 +62,9 @@ func (r *NetworkInterfaceResource) Schema(_ context.Context, _ resource.SchemaRe
 				},
 			},
 			"system": schema.StringAttribute{
-				Description: "The Cobbler UID of the parent system. Use `cobbler_system.foo.uid`. Changing this forces a new resource.",
-				Required:    true,
+				Description: "The Cobbler UID of the parent system. Use `cobbler_system.foo.uid`. Changing this " +
+					"forces a new resource.",
+				Required: true,
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
 				},
@@ -85,12 +93,21 @@ func (r *NetworkInterfaceResource) Schema(_ context.Context, _ resource.SchemaRe
 				},
 			},
 			"interface_type": schema.StringAttribute{
-				Description: "Type of interface. One of: na, bond, bond_slave, bridge, bridge_slave, bonded_bridge_slave, infiniband.",
-				Optional:    true,
-				Computed:    true,
-				Default:     stringdefault.StaticString("na"),
+				Description: "Type of interface. One of: na, bond, bond_slave, bridge, bridge_slave, " +
+					"bonded_bridge_slave, infiniband.",
+				Optional: true,
+				Computed: true,
+				Default:  stringdefault.StaticString("na"),
 				Validators: []validator.String{
-					stringvalidator.OneOfCaseInsensitive("na", "bond", "bond_slave", "bridge", "bridge_slave", "bonded_bridge_slave", "infiniband"),
+					stringvalidator.OneOfCaseInsensitive(
+						"na",
+						"bond",
+						"bond_slave",
+						"bridge",
+						"bridge_slave",
+						"bonded_bridge_slave",
+						"infiniband",
+					),
 				},
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.UseStateForUnknown(),
@@ -325,7 +342,11 @@ func (r *NetworkInterfaceResource) Schema(_ context.Context, _ resource.SchemaRe
 	}
 }
 
-func (r *NetworkInterfaceResource) Configure(_ context.Context, req resource.ConfigureRequest, resp *resource.ConfigureResponse) {
+func (r *NetworkInterfaceResource) Configure(
+	_ context.Context,
+	req resource.ConfigureRequest,
+	resp *resource.ConfigureResponse,
+) {
 	if req.ProviderData == nil {
 		return
 	}
@@ -338,7 +359,11 @@ func (r *NetworkInterfaceResource) Configure(_ context.Context, req resource.Con
 	r.client = cfg.CobblerClient
 }
 
-func (r *NetworkInterfaceResource) Create(ctx context.Context, req resource.CreateRequest, resp *resource.CreateResponse) {
+func (r *NetworkInterfaceResource) Create(
+	ctx context.Context,
+	req resource.CreateRequest,
+	resp *resource.CreateResponse,
+) {
 	var data networkInterfaceResourceModel
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &data)...)
 	if resp.Diagnostics.HasError() {
@@ -387,7 +412,13 @@ func (r *NetworkInterfaceResource) Read(ctx context.Context, req resource.ReadRe
 			resp.Diagnostics.AddError("Error resolving Cobbler NetworkInterface uid", err.Error())
 			return
 		}
-		uid, ok := clientpkg.ResolveUnique(&resp.Diagnostics, "NetworkInterface", data.Name.ValueString(), matches, func(n *cobbler.NetworkInterface) string { return n.Uid })
+		uid, ok := clientpkg.ResolveUnique(
+			&resp.Diagnostics,
+			"NetworkInterface",
+			data.Name.ValueString(),
+			matches,
+			func(n *cobbler.NetworkInterface) string { return n.Uid },
+		)
 		if !ok {
 			return
 		}
@@ -412,7 +443,11 @@ func (r *NetworkInterfaceResource) Read(ctx context.Context, req resource.ReadRe
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 }
 
-func (r *NetworkInterfaceResource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
+func (r *NetworkInterfaceResource) Update(
+	ctx context.Context,
+	req resource.UpdateRequest,
+	resp *resource.UpdateResponse,
+) {
 	var data networkInterfaceResourceModel
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &data)...)
 	if resp.Diagnostics.HasError() {
@@ -454,7 +489,11 @@ func (r *NetworkInterfaceResource) Update(ctx context.Context, req resource.Upda
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 }
 
-func (r *NetworkInterfaceResource) Delete(ctx context.Context, req resource.DeleteRequest, resp *resource.DeleteResponse) {
+func (r *NetworkInterfaceResource) Delete(
+	ctx context.Context,
+	req resource.DeleteRequest,
+	resp *resource.DeleteResponse,
+) {
 	var data networkInterfaceResourceModel
 	resp.Diagnostics.Append(req.State.Get(ctx, &data)...)
 	if resp.Diagnostics.HasError() {
@@ -484,7 +523,11 @@ func (r *NetworkInterfaceResource) Delete(ctx context.Context, req resource.Dele
 //     systems sharing an interface name (e.g. every system's primary interface
 //     named "eth0"). The system name is resolved to a uid first, then
 //     NetworkInterface is looked up by both name and system_uid.
-func (r *NetworkInterfaceResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
+func (r *NetworkInterfaceResource) ImportState(
+	ctx context.Context,
+	req resource.ImportStateRequest,
+	resp *resource.ImportStateResponse,
+) {
 	systemName, ifaceName, isComposite := strings.Cut(req.ID, "/")
 	if !isComposite {
 		resource.ImportStatePassthroughID(ctx, path.Root("name"), req, resp)
@@ -496,17 +539,32 @@ func (r *NetworkInterfaceResource) ImportState(ctx context.Context, req resource
 		resp.Diagnostics.AddError("Error resolving Cobbler System uid", err.Error())
 		return
 	}
-	systemUid, ok := clientpkg.ResolveUnique(&resp.Diagnostics, "System", systemName, systemMatches, func(s *cobbler.System) string { return s.Uid })
+	systemUid, ok := clientpkg.ResolveUnique(
+		&resp.Diagnostics,
+		"System",
+		systemName,
+		systemMatches,
+		func(s *cobbler.System) string { return s.Uid },
+	)
 	if !ok {
 		return
 	}
 
-	ifaceMatches, err := r.client.FindNetworkInterface(map[string]interface{}{"name": ifaceName, "system_uid": systemUid}, false)
+	ifaceMatches, err := r.client.FindNetworkInterface(
+		map[string]interface{}{"name": ifaceName, "system_uid": systemUid},
+		false,
+	)
 	if err != nil {
 		resp.Diagnostics.AddError("Error resolving Cobbler NetworkInterface uid", err.Error())
 		return
 	}
-	uid, ok := clientpkg.ResolveUnique(&resp.Diagnostics, "NetworkInterface", ifaceName, ifaceMatches, func(n *cobbler.NetworkInterface) string { return n.Uid })
+	uid, ok := clientpkg.ResolveUnique(
+		&resp.Diagnostics,
+		"NetworkInterface",
+		ifaceName,
+		ifaceMatches,
+		func(n *cobbler.NetworkInterface) string { return n.Uid },
+	)
 	if !ok {
 		return
 	}

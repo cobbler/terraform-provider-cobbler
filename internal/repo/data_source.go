@@ -21,7 +21,11 @@ func NewDataSource() datasource.DataSource {
 	return &RepoDataSource{}
 }
 
-func (d *RepoDataSource) Metadata(_ context.Context, req datasource.MetadataRequest, resp *datasource.MetadataResponse) {
+func (d *RepoDataSource) Metadata(
+	_ context.Context,
+	req datasource.MetadataRequest,
+	resp *datasource.MetadataResponse,
+) {
 	resp.TypeName = req.ProviderTypeName + "_repo"
 }
 
@@ -126,7 +130,11 @@ func (d *RepoDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, r
 	}
 }
 
-func (d *RepoDataSource) Configure(_ context.Context, req datasource.ConfigureRequest, resp *datasource.ConfigureResponse) {
+func (d *RepoDataSource) Configure(
+	_ context.Context,
+	req datasource.ConfigureRequest,
+	resp *datasource.ConfigureResponse,
+) {
 	if req.ProviderData == nil {
 		return
 	}
@@ -151,7 +159,13 @@ func (d *RepoDataSource) Read(ctx context.Context, req datasource.ReadRequest, r
 		resp.Diagnostics.AddError("Error resolving Cobbler Repo uid", err.Error())
 		return
 	}
-	uid, ok := clientpkg.ResolveUnique(&resp.Diagnostics, "Repo", data.Name.ValueString(), matches, func(rp *cobbler.Repo) string { return rp.Uid })
+	uid, ok := clientpkg.ResolveUnique(
+		&resp.Diagnostics,
+		"Repo",
+		data.Name.ValueString(),
+		matches,
+		func(rp *cobbler.Repo) string { return rp.Uid },
+	)
 	if !ok {
 		return
 	}

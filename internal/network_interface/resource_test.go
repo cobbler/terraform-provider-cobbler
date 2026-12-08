@@ -19,8 +19,16 @@ func TestAccNetworkInterfaceResource_basic(t *testing.T) {
 			{
 				Config: testAccNetworkInterfaceResourceBasic,
 				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr("cobbler_network_interface.eth0", "name", "eth0-foo-resource-network-interface-basic"),
-					resource.TestCheckResourceAttr("cobbler_network_interface.eth0", "mac_address", "aa:bb:cc:dd:ee:ff"),
+					resource.TestCheckResourceAttr(
+						"cobbler_network_interface.eth0",
+						"name",
+						"eth0-foo-resource-network-interface-basic",
+					),
+					resource.TestCheckResourceAttr(
+						"cobbler_network_interface.eth0",
+						"mac_address",
+						"aa:bb:cc:dd:ee:ff",
+					),
 					resource.TestCheckResourceAttr("cobbler_network_interface.eth0", "static", "true"),
 					resource.TestCheckResourceAttr("cobbler_network_interface.eth0", "ipv4.address", "1.2.3.4"),
 					resource.TestCheckResourceAttr("cobbler_network_interface.eth0", "ipv4.netmask", "255.255.255.0"),
@@ -79,7 +87,11 @@ func TestAccNetworkInterfaceResource_gateway(t *testing.T) {
 					resource.TestCheckResourceAttr("cobbler_network_interface.eth0", "ipv4.address", "1.2.3.4"),
 					resource.TestCheckResourceAttr("cobbler_network_interface.eth0", "ipv4.gateway", "1.2.3.1"),
 					resource.TestCheckResourceAttr("cobbler_network_interface.eth0", "ipv6.address", "2001:db8::4"),
-					resource.TestCheckResourceAttr("cobbler_network_interface.eth0", "ipv6.default_gateway", "2001:db8::1"),
+					resource.TestCheckResourceAttr(
+						"cobbler_network_interface.eth0",
+						"ipv6.default_gateway",
+						"2001:db8::1",
+					),
 				),
 			},
 		},
@@ -101,7 +113,11 @@ func TestAccNetworkInterfaceResource_importNotFound(t *testing.T) {
 			{
 				Config: testAccNetworkInterfaceResourceImportNotFound,
 				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr("cobbler_network_interface.notfound", "name", "eth0-foo-resource-network-interface-import-not-found"),
+					resource.TestCheckResourceAttr(
+						"cobbler_network_interface.notfound",
+						"name",
+						"eth0-foo-resource-network-interface-import-not-found",
+					),
 				),
 			},
 			{
@@ -133,8 +149,16 @@ func TestAccNetworkInterfaceResource_importComposite(t *testing.T) {
 			{
 				Config: testAccNetworkInterfaceResourceImportComposite,
 				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr("cobbler_network_interface.eth0_a", "mac_address", "aa:bb:cc:dd:ee:a1"),
-					resource.TestCheckResourceAttr("cobbler_network_interface.eth0_b", "mac_address", "aa:bb:cc:dd:ee:b1"),
+					resource.TestCheckResourceAttr(
+						"cobbler_network_interface.eth0_a",
+						"mac_address",
+						"aa:bb:cc:dd:ee:a1",
+					),
+					resource.TestCheckResourceAttr(
+						"cobbler_network_interface.eth0_b",
+						"mac_address",
+						"aa:bb:cc:dd:ee:b1",
+					),
 				),
 			},
 			{
@@ -163,15 +187,31 @@ func TestAccNetworkInterfaceResource_updateAmbiguousNameAcrossSystems(t *testing
 			{
 				Config: testAccNetworkInterfaceResourceUpdateAmbiguous1,
 				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr("cobbler_network_interface.eth0_a", "mac_address", "aa:bb:cc:dd:ee:c1"),
-					resource.TestCheckResourceAttr("cobbler_network_interface.eth0_b", "mac_address", "aa:bb:cc:dd:ee:c2"),
+					resource.TestCheckResourceAttr(
+						"cobbler_network_interface.eth0_a",
+						"mac_address",
+						"aa:bb:cc:dd:ee:c1",
+					),
+					resource.TestCheckResourceAttr(
+						"cobbler_network_interface.eth0_b",
+						"mac_address",
+						"aa:bb:cc:dd:ee:c2",
+					),
 				),
 			},
 			{
 				Config: testAccNetworkInterfaceResourceUpdateAmbiguous2,
 				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr("cobbler_network_interface.eth0_a", "mac_address", "aa:bb:cc:dd:ee:c1"),
-					resource.TestCheckResourceAttr("cobbler_network_interface.eth0_b", "mac_address", "aa:bb:cc:dd:ee:c3"),
+					resource.TestCheckResourceAttr(
+						"cobbler_network_interface.eth0_a",
+						"mac_address",
+						"aa:bb:cc:dd:ee:c1",
+					),
+					resource.TestCheckResourceAttr(
+						"cobbler_network_interface.eth0_b",
+						"mac_address",
+						"aa:bb:cc:dd:ee:c3",
+					),
 				),
 			},
 		},

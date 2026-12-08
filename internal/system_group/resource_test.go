@@ -18,7 +18,11 @@ func TestAccSystemGroupResource_basic(t *testing.T) {
 			{
 				Config: testAccSystemGroupResourceBasic,
 				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr("cobbler_system_group.foo", "name", "foo-resource-system-group-basic"),
+					resource.TestCheckResourceAttr(
+						"cobbler_system_group.foo",
+						"name",
+						"foo-resource-system-group-basic",
+					),
 					resource.TestCheckResourceAttr("cobbler_system_group.foo", "comment", "A system group"),
 				),
 			},
@@ -55,7 +59,12 @@ func TestAccSystemGroupResource_change(t *testing.T) {
 				Check: resource.ComposeTestCheckFunc(
 					resource.TestCheckResourceAttr("cobbler_system_group.foo", "comment", "A system group"),
 					resource.TestCheckResourceAttr("cobbler_system_group.foo", "items.#", "1"),
-					resource.TestCheckResourceAttrPair("cobbler_system_group.foo", "items.0", "cobbler_system.a", "uid"),
+					resource.TestCheckResourceAttrPair(
+						"cobbler_system_group.foo",
+						"items.0",
+						"cobbler_system.a",
+						"uid",
+					),
 				),
 			},
 			{
@@ -64,8 +73,18 @@ func TestAccSystemGroupResource_change(t *testing.T) {
 				Check: resource.ComposeTestCheckFunc(
 					resource.TestCheckResourceAttr("cobbler_system_group.foo", "comment", "A system group updated"),
 					resource.TestCheckResourceAttr("cobbler_system_group.foo", "items.#", "2"),
-					resource.TestCheckResourceAttrPair("cobbler_system_group.foo", "items.0", "cobbler_system.a", "uid"),
-					resource.TestCheckResourceAttrPair("cobbler_system_group.foo", "items.1", "cobbler_system.b", "uid"),
+					resource.TestCheckResourceAttrPair(
+						"cobbler_system_group.foo",
+						"items.0",
+						"cobbler_system.a",
+						"uid",
+					),
+					resource.TestCheckResourceAttrPair(
+						"cobbler_system_group.foo",
+						"items.1",
+						"cobbler_system.b",
+						"uid",
+					),
 				),
 			},
 			{
@@ -73,7 +92,12 @@ func TestAccSystemGroupResource_change(t *testing.T) {
 				Config: testAccSystemGroupResourceChange3,
 				Check: resource.ComposeTestCheckFunc(
 					resource.TestCheckResourceAttr("cobbler_system_group.foo", "items.#", "1"),
-					resource.TestCheckResourceAttrPair("cobbler_system_group.foo", "items.0", "cobbler_system.b", "uid"),
+					resource.TestCheckResourceAttrPair(
+						"cobbler_system_group.foo",
+						"items.0",
+						"cobbler_system.b",
+						"uid",
+					),
 				),
 			},
 			{
@@ -151,8 +175,17 @@ func TestAccSystemGroupResource_parent(t *testing.T) {
 			{
 				Config: testAccSystemGroupResourceParent,
 				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr("cobbler_system_group.child", "name", "foo-resource-system-group-parent-child"),
-					resource.TestCheckResourceAttrPair("cobbler_system_group.child", "parent", "cobbler_system_group.parent", "uid"),
+					resource.TestCheckResourceAttr(
+						"cobbler_system_group.child",
+						"name",
+						"foo-resource-system-group-parent-child",
+					),
+					resource.TestCheckResourceAttrPair(
+						"cobbler_system_group.child",
+						"parent",
+						"cobbler_system_group.parent",
+						"uid",
+					),
 				),
 			},
 			{

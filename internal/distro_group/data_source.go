@@ -20,7 +20,11 @@ func NewDataSource() datasource.DataSource {
 	return &DistroGroupDataSource{}
 }
 
-func (d *DistroGroupDataSource) Metadata(_ context.Context, req datasource.MetadataRequest, resp *datasource.MetadataResponse) {
+func (d *DistroGroupDataSource) Metadata(
+	_ context.Context,
+	req datasource.MetadataRequest,
+	resp *datasource.MetadataResponse,
+) {
 	resp.TypeName = req.ProviderTypeName + "_distro_group"
 }
 
@@ -28,16 +32,27 @@ func (d *DistroGroupDataSource) Schema(_ context.Context, _ datasource.SchemaReq
 	resp.Schema = dsschema.Schema{
 		Description: "Use this data source to look up a Cobbler distro group (4.0.0+).",
 		Attributes: map[string]dsschema.Attribute{
-			"name":    dsschema.StringAttribute{Description: "Name of the group.", Required: true},
-			"uid":     dsschema.StringAttribute{Description: "Server-assigned UID for this distro group.", Computed: true},
+			"name": dsschema.StringAttribute{Description: "Name of the group.", Required: true},
+			"uid": dsschema.StringAttribute{
+				Description: "Server-assigned UID for this distro group.",
+				Computed:    true,
+			},
 			"comment": dsschema.StringAttribute{Description: "Free form text description.", Computed: true},
 			"parent":  dsschema.StringAttribute{Description: "UID of the parent distro group.", Computed: true},
-			"items":   dsschema.ListAttribute{Description: "Distro UIDs in the group.", Computed: true, ElementType: types.StringType},
+			"items": dsschema.ListAttribute{
+				Description: "Distro UIDs in the group.",
+				Computed:    true,
+				ElementType: types.StringType,
+			},
 		},
 	}
 }
 
-func (d *DistroGroupDataSource) Configure(_ context.Context, req datasource.ConfigureRequest, resp *datasource.ConfigureResponse) {
+func (d *DistroGroupDataSource) Configure(
+	_ context.Context,
+	req datasource.ConfigureRequest,
+	resp *datasource.ConfigureResponse,
+) {
 	if req.ProviderData == nil {
 		return
 	}
@@ -62,7 +77,13 @@ func (d *DistroGroupDataSource) Read(ctx context.Context, req datasource.ReadReq
 		resp.Diagnostics.AddError("Error resolving Cobbler DistroGroup uid", err.Error())
 		return
 	}
-	uid, ok := clientpkg.ResolveUnique(&resp.Diagnostics, "DistroGroup", data.Name.ValueString(), matches, func(dg *cobbler.DistroGroup) string { return dg.Uid })
+	uid, ok := clientpkg.ResolveUnique(
+		&resp.Diagnostics,
+		"DistroGroup",
+		data.Name.ValueString(),
+		matches,
+		func(dg *cobbler.DistroGroup) string { return dg.Uid },
+	)
 	if !ok {
 		return
 	}

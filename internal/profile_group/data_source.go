@@ -20,24 +20,43 @@ func NewDataSource() datasource.DataSource {
 	return &ProfileGroupDataSource{}
 }
 
-func (d *ProfileGroupDataSource) Metadata(_ context.Context, req datasource.MetadataRequest, resp *datasource.MetadataResponse) {
+func (d *ProfileGroupDataSource) Metadata(
+	_ context.Context,
+	req datasource.MetadataRequest,
+	resp *datasource.MetadataResponse,
+) {
 	resp.TypeName = req.ProviderTypeName + "_profile_group"
 }
 
-func (d *ProfileGroupDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, resp *datasource.SchemaResponse) {
+func (d *ProfileGroupDataSource) Schema(
+	_ context.Context,
+	_ datasource.SchemaRequest,
+	resp *datasource.SchemaResponse,
+) {
 	resp.Schema = dsschema.Schema{
 		Description: "Use this data source to look up a Cobbler profile group (4.0.0+).",
 		Attributes: map[string]dsschema.Attribute{
-			"name":    dsschema.StringAttribute{Description: "Name of the group.", Required: true},
-			"uid":     dsschema.StringAttribute{Description: "Server-assigned UID for this profile group.", Computed: true},
+			"name": dsschema.StringAttribute{Description: "Name of the group.", Required: true},
+			"uid": dsschema.StringAttribute{
+				Description: "Server-assigned UID for this profile group.",
+				Computed:    true,
+			},
 			"comment": dsschema.StringAttribute{Description: "Free form text description.", Computed: true},
 			"parent":  dsschema.StringAttribute{Description: "UID of the parent profile group.", Computed: true},
-			"items":   dsschema.ListAttribute{Description: "Profile UIDs in the group.", Computed: true, ElementType: types.StringType},
+			"items": dsschema.ListAttribute{
+				Description: "Profile UIDs in the group.",
+				Computed:    true,
+				ElementType: types.StringType,
+			},
 		},
 	}
 }
 
-func (d *ProfileGroupDataSource) Configure(_ context.Context, req datasource.ConfigureRequest, resp *datasource.ConfigureResponse) {
+func (d *ProfileGroupDataSource) Configure(
+	_ context.Context,
+	req datasource.ConfigureRequest,
+	resp *datasource.ConfigureResponse,
+) {
 	if req.ProviderData == nil {
 		return
 	}
@@ -62,7 +81,13 @@ func (d *ProfileGroupDataSource) Read(ctx context.Context, req datasource.ReadRe
 		resp.Diagnostics.AddError("Error resolving Cobbler ProfileGroup uid", err.Error())
 		return
 	}
-	uid, ok := clientpkg.ResolveUnique(&resp.Diagnostics, "ProfileGroup", data.Name.ValueString(), matches, func(pg *cobbler.ProfileGroup) string { return pg.Uid })
+	uid, ok := clientpkg.ResolveUnique(
+		&resp.Diagnostics,
+		"ProfileGroup",
+		data.Name.ValueString(),
+		matches,
+		func(pg *cobbler.ProfileGroup) string { return pg.Uid },
+	)
 	if !ok {
 		return
 	}

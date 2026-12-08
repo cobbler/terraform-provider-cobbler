@@ -70,7 +70,11 @@ func TestAccProfileResource_importNotFound(t *testing.T) {
 			{
 				Config: testAccProfileResourceImportNotFound,
 				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr("cobbler_profile.notfound", "name", "foo-resource-profile-import-not-found"),
+					resource.TestCheckResourceAttr(
+						"cobbler_profile.notfound",
+						"name",
+						"foo-resource-profile-import-not-found",
+					),
 				),
 			},
 			{
@@ -226,7 +230,11 @@ func TestAccProfileResource_virtFileSizeExplicit(t *testing.T) {
 			{
 				Config: testAccProfileResourceVirtFileSizeExplicit,
 				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr("cobbler_profile.foo", "name", "foo-resource-profile-virt-file-size"),
+					resource.TestCheckResourceAttr(
+						"cobbler_profile.foo",
+						"name",
+						"foo-resource-profile-virt-file-size",
+					),
 					resource.TestCheckResourceAttr("cobbler_profile.foo", "virt_file_size.inherited", "false"),
 					resource.TestCheckResourceAttr("cobbler_profile.foo", "virt_file_size.value", "10"),
 				),

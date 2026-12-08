@@ -163,7 +163,11 @@ func dnsToAPI(ctx context.Context, obj types.Object, diags *diag.Diagnostics) co
 }
 
 // modelToInterface converts a Terraform model into a cobblerclient NetworkInterface.
-func modelToInterface(ctx context.Context, data networkInterfaceResourceModel, diags *diag.Diagnostics) cobbler.NetworkInterface {
+func modelToInterface(
+	ctx context.Context,
+	data networkInterfaceResourceModel,
+	diags *diag.Diagnostics,
+) cobbler.NetworkInterface {
 	iface := cobbler.NewNetworkInterface()
 	iface.Name = data.Name.ValueString()
 	iface.Comment = data.Comment.ValueString()
@@ -198,7 +202,12 @@ func modelToInterface(ctx context.Context, data networkInterfaceResourceModel, d
 }
 
 // interfaceToModel populates a resource model from a NetworkInterface.
-func interfaceToModel(ctx context.Context, iface cobbler.NetworkInterface, data *networkInterfaceResourceModel, diags *diag.Diagnostics) {
+func interfaceToModel(
+	ctx context.Context,
+	iface cobbler.NetworkInterface,
+	data *networkInterfaceResourceModel,
+	diags *diag.Diagnostics,
+) {
 	data.Name = types.StringValue(iface.Name)
 	data.UID = types.StringValue(iface.Uid)
 	data.System = types.StringValue(iface.SystemUid)
@@ -222,7 +231,12 @@ func interfaceToModel(ctx context.Context, iface cobbler.NetworkInterface, data 
 }
 
 // interfaceToDataSourceModel populates a data source model from a NetworkInterface.
-func interfaceToDataSourceModel(ctx context.Context, iface cobbler.NetworkInterface, data *networkInterfaceDataSourceModel, diags *diag.Diagnostics) {
+func interfaceToDataSourceModel(
+	ctx context.Context,
+	iface cobbler.NetworkInterface,
+	data *networkInterfaceDataSourceModel,
+	diags *diag.Diagnostics,
+) {
 	data.Name = types.StringValue(iface.Name)
 	data.UID = types.StringValue(iface.Uid)
 	data.System = types.StringValue(iface.SystemUid)

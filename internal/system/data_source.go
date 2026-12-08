@@ -21,7 +21,11 @@ func NewDataSource() datasource.DataSource {
 	return &SystemDataSource{}
 }
 
-func (d *SystemDataSource) Metadata(_ context.Context, req datasource.MetadataRequest, resp *datasource.MetadataResponse) {
+func (d *SystemDataSource) Metadata(
+	_ context.Context,
+	req datasource.MetadataRequest,
+	resp *datasource.MetadataResponse,
+) {
 	resp.TypeName = req.ProviderTypeName + "_system"
 }
 
@@ -76,12 +80,14 @@ func (d *SystemDataSource) Schema(_ context.Context, _ datasource.SchemaRequest,
 				Computed:    true,
 			},
 			"next_server_v4": dsschema.StringAttribute{
-				Description: "The next_server_v4 option is used for DHCP/PXE as the IP of the TFTP server from which network boot files are downloaded.",
-				Computed:    true,
+				Description: "The next_server_v4 option is used for DHCP/PXE as the IP of the TFTP server from " +
+					"which network boot files are downloaded.",
+				Computed: true,
 			},
 			"next_server_v6": dsschema.StringAttribute{
-				Description: "The next_server_v6 option is used for DHCP/PXE as the IP of the TFTP server from which network boot files are downloaded.",
-				Computed:    true,
+				Description: "The next_server_v6 option is used for DHCP/PXE as the IP of the TFTP server from " +
+					"which network boot files are downloaded.",
+				Computed: true,
 			},
 			"power_address": dsschema.StringAttribute{
 				Description: "Power management address.",
@@ -290,7 +296,11 @@ func (d *SystemDataSource) Schema(_ context.Context, _ datasource.SchemaRequest,
 	}
 }
 
-func (d *SystemDataSource) Configure(_ context.Context, req datasource.ConfigureRequest, resp *datasource.ConfigureResponse) {
+func (d *SystemDataSource) Configure(
+	_ context.Context,
+	req datasource.ConfigureRequest,
+	resp *datasource.ConfigureResponse,
+) {
 	if req.ProviderData == nil {
 		return
 	}
@@ -315,7 +325,13 @@ func (d *SystemDataSource) Read(ctx context.Context, req datasource.ReadRequest,
 		resp.Diagnostics.AddError("Error resolving Cobbler System uid", err.Error())
 		return
 	}
-	uid, ok := clientpkg.ResolveUnique(&resp.Diagnostics, "System", data.Name.ValueString(), matches, func(s *cobbler.System) string { return s.Uid })
+	uid, ok := clientpkg.ResolveUnique(
+		&resp.Diagnostics,
+		"System",
+		data.Name.ValueString(),
+		matches,
+		func(s *cobbler.System) string { return s.Uid },
+	)
 	if !ok {
 		return
 	}

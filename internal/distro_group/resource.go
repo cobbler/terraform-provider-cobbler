@@ -28,13 +28,18 @@ func NewResource() resource.Resource {
 	return &DistroGroupResource{}
 }
 
-func (r *DistroGroupResource) Metadata(_ context.Context, req resource.MetadataRequest, resp *resource.MetadataResponse) {
+func (r *DistroGroupResource) Metadata(
+	_ context.Context,
+	req resource.MetadataRequest,
+	resp *resource.MetadataResponse,
+) {
 	resp.TypeName = req.ProviderTypeName + "_distro_group"
 }
 
 func (r *DistroGroupResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		Description: "`cobbler_distro_group` manages a Cobbler 4.0.0+ distro group (a named collection of distros for bulk operations).",
+		Description: "`cobbler_distro_group` manages a Cobbler 4.0.0+ distro group (a named collection of " +
+			"distros for bulk operations).",
 		Attributes: map[string]schema.Attribute{
 			"name": schema.StringAttribute{
 				Description: "Name of the group. Changing this forces a new resource.",
@@ -79,7 +84,11 @@ func (r *DistroGroupResource) Schema(_ context.Context, _ resource.SchemaRequest
 	}
 }
 
-func (r *DistroGroupResource) Configure(_ context.Context, req resource.ConfigureRequest, resp *resource.ConfigureResponse) {
+func (r *DistroGroupResource) Configure(
+	_ context.Context,
+	req resource.ConfigureRequest,
+	resp *resource.ConfigureResponse,
+) {
 	if req.ProviderData == nil {
 		return
 	}
@@ -124,7 +133,12 @@ func groupToModel(ctx context.Context, g cobbler.DistroGroup, data *distroGroupR
 	data.Items = l
 }
 
-func groupToDataSourceModel(ctx context.Context, g cobbler.DistroGroup, data *distroGroupDataSourceModel, diags *diag.Diagnostics) {
+func groupToDataSourceModel(
+	ctx context.Context,
+	g cobbler.DistroGroup,
+	data *distroGroupDataSourceModel,
+	diags *diag.Diagnostics,
+) {
 	data.Name = types.StringValue(g.Name)
 	data.UID = types.StringValue(g.Uid)
 	data.Comment = types.StringValue(g.Comment)
@@ -179,7 +193,13 @@ func (r *DistroGroupResource) Read(ctx context.Context, req resource.ReadRequest
 			resp.Diagnostics.AddError("Error resolving Cobbler DistroGroup uid", err.Error())
 			return
 		}
-		uid, ok := clientpkg.ResolveUnique(&resp.Diagnostics, "DistroGroup", data.Name.ValueString(), matches, func(dg *cobbler.DistroGroup) string { return dg.Uid })
+		uid, ok := clientpkg.ResolveUnique(
+			&resp.Diagnostics,
+			"DistroGroup",
+			data.Name.ValueString(),
+			matches,
+			func(dg *cobbler.DistroGroup) string { return dg.Uid },
+		)
 		if !ok {
 			return
 		}
@@ -249,6 +269,10 @@ func (r *DistroGroupResource) Delete(ctx context.Context, req resource.DeleteReq
 	}
 }
 
-func (r *DistroGroupResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
+func (r *DistroGroupResource) ImportState(
+	ctx context.Context,
+	req resource.ImportStateRequest,
+	resp *resource.ImportStateResponse,
+) {
 	resource.ImportStatePassthroughID(ctx, path.Root("name"), req, resp)
 }

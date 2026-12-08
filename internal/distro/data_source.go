@@ -21,7 +21,11 @@ func NewDataSource() datasource.DataSource {
 	return &DistroDataSource{}
 }
 
-func (d *DistroDataSource) Metadata(_ context.Context, req datasource.MetadataRequest, resp *datasource.MetadataResponse) {
+func (d *DistroDataSource) Metadata(
+	_ context.Context,
+	req datasource.MetadataRequest,
+	resp *datasource.MetadataResponse,
+) {
 	resp.TypeName = req.ProviderTypeName + "_distro"
 }
 
@@ -135,7 +139,11 @@ func (d *DistroDataSource) Schema(_ context.Context, _ datasource.SchemaRequest,
 	}
 }
 
-func (d *DistroDataSource) Configure(_ context.Context, req datasource.ConfigureRequest, resp *datasource.ConfigureResponse) {
+func (d *DistroDataSource) Configure(
+	_ context.Context,
+	req datasource.ConfigureRequest,
+	resp *datasource.ConfigureResponse,
+) {
 	if req.ProviderData == nil {
 		return
 	}
@@ -160,7 +168,13 @@ func (d *DistroDataSource) Read(ctx context.Context, req datasource.ReadRequest,
 		resp.Diagnostics.AddError("Error resolving Cobbler Distro uid", err.Error())
 		return
 	}
-	uid, ok := clientpkg.ResolveUnique(&resp.Diagnostics, "Distro", data.Name.ValueString(), matches, func(d *cobbler.Distro) string { return d.Uid })
+	uid, ok := clientpkg.ResolveUnique(
+		&resp.Diagnostics,
+		"Distro",
+		data.Name.ValueString(),
+		matches,
+		func(d *cobbler.Distro) string { return d.Uid },
+	)
 	if !ok {
 		return
 	}

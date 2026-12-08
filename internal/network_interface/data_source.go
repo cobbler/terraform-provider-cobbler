@@ -20,33 +20,57 @@ func NewDataSource() datasource.DataSource {
 	return &NetworkInterfaceDataSource{}
 }
 
-func (d *NetworkInterfaceDataSource) Metadata(_ context.Context, req datasource.MetadataRequest, resp *datasource.MetadataResponse) {
+func (d *NetworkInterfaceDataSource) Metadata(
+	_ context.Context,
+	req datasource.MetadataRequest,
+	resp *datasource.MetadataResponse,
+) {
 	resp.TypeName = req.ProviderTypeName + "_network_interface"
 }
 
-func (d *NetworkInterfaceDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, resp *datasource.SchemaResponse) {
+func (d *NetworkInterfaceDataSource) Schema(
+	_ context.Context,
+	_ datasource.SchemaRequest,
+	resp *datasource.SchemaResponse,
+) {
 	resp.Schema = dsschema.Schema{
 		Description: "Use this data source to look up a Cobbler network interface (Cobbler 4.0.0+).",
 		Attributes: map[string]dsschema.Attribute{
 			"name": dsschema.StringAttribute{
-				Description: "The interface's name (globally unique across all systems, since network interfaces are a flat, top-level Cobbler collection).",
-				Required:    true,
+				Description: "The interface's name (globally unique across all systems, since network interfaces " +
+					"are a flat, top-level Cobbler collection).",
+				Required: true,
 			},
-			"uid":              dsschema.StringAttribute{Description: "Server-assigned UID for this network interface.", Computed: true},
-			"system":           dsschema.StringAttribute{Description: "The UID of the parent system.", Computed: true},
-			"system_name":      dsschema.StringAttribute{Description: "The name of the parent system.", Computed: true},
-			"comment":          dsschema.StringAttribute{Description: "Free form text description.", Computed: true},
-			"mac_address":      dsschema.StringAttribute{Description: "The MAC address of the interface.", Computed: true},
-			"interface_type":   dsschema.StringAttribute{Description: "Type of interface.", Computed: true},
-			"interface_master": dsschema.StringAttribute{Description: "Master interface name when this is a slave.", Computed: true},
-			"bonding_opts":     dsschema.StringAttribute{Description: "Options for bonded interfaces.", Computed: true},
-			"bridge_opts":      dsschema.StringAttribute{Description: "Options for bridge interfaces.", Computed: true},
-			"connected_mode":   dsschema.BoolAttribute{Description: "Whether InfiniBand connected-mode is enabled.", Computed: true},
-			"management":       dsschema.BoolAttribute{Description: "Whether this is a management interface.", Computed: true},
-			"static":           dsschema.BoolAttribute{Description: "Static (true) or DHCP (false).", Computed: true},
-			"dhcp_tag":         dsschema.StringAttribute{Description: "DHCP tag.", Computed: true},
-			"if_gateway":       dsschema.StringAttribute{Description: "Per-interface gateway.", Computed: true},
-			"mtu":              dsschema.StringAttribute{Description: "The interface MTU.", Computed: true},
+			"uid": dsschema.StringAttribute{
+				Description: "Server-assigned UID for this network interface.",
+				Computed:    true,
+			},
+			"system":      dsschema.StringAttribute{Description: "The UID of the parent system.", Computed: true},
+			"system_name": dsschema.StringAttribute{Description: "The name of the parent system.", Computed: true},
+			"comment":     dsschema.StringAttribute{Description: "Free form text description.", Computed: true},
+			"mac_address": dsschema.StringAttribute{
+				Description: "The MAC address of the interface.",
+				Computed:    true,
+			},
+			"interface_type": dsschema.StringAttribute{Description: "Type of interface.", Computed: true},
+			"interface_master": dsschema.StringAttribute{
+				Description: "Master interface name when this is a slave.",
+				Computed:    true,
+			},
+			"bonding_opts": dsschema.StringAttribute{Description: "Options for bonded interfaces.", Computed: true},
+			"bridge_opts":  dsschema.StringAttribute{Description: "Options for bridge interfaces.", Computed: true},
+			"connected_mode": dsschema.BoolAttribute{
+				Description: "Whether InfiniBand connected-mode is enabled.",
+				Computed:    true,
+			},
+			"management": dsschema.BoolAttribute{
+				Description: "Whether this is a management interface.",
+				Computed:    true,
+			},
+			"static":     dsschema.BoolAttribute{Description: "Static (true) or DHCP (false).", Computed: true},
+			"dhcp_tag":   dsschema.StringAttribute{Description: "DHCP tag.", Computed: true},
+			"if_gateway": dsschema.StringAttribute{Description: "Per-interface gateway.", Computed: true},
+			"mtu":        dsschema.StringAttribute{Description: "The interface MTU.", Computed: true},
 			"virt_bridge": dsschema.SingleNestedAttribute{
 				Description: "The virtual bridge to attach to (inheritable).",
 				Computed:    true,
@@ -89,7 +113,11 @@ func (d *NetworkInterfaceDataSource) Schema(_ context.Context, _ datasource.Sche
 	}
 }
 
-func (d *NetworkInterfaceDataSource) Configure(_ context.Context, req datasource.ConfigureRequest, resp *datasource.ConfigureResponse) {
+func (d *NetworkInterfaceDataSource) Configure(
+	_ context.Context,
+	req datasource.ConfigureRequest,
+	resp *datasource.ConfigureResponse,
+) {
 	if req.ProviderData == nil {
 		return
 	}
@@ -102,7 +130,11 @@ func (d *NetworkInterfaceDataSource) Configure(_ context.Context, req datasource
 	d.client = cfg.CobblerClient
 }
 
-func (d *NetworkInterfaceDataSource) Read(ctx context.Context, req datasource.ReadRequest, resp *datasource.ReadResponse) {
+func (d *NetworkInterfaceDataSource) Read(
+	ctx context.Context,
+	req datasource.ReadRequest,
+	resp *datasource.ReadResponse,
+) {
 	var data networkInterfaceDataSourceModel
 	resp.Diagnostics.Append(req.Config.Get(ctx, &data)...)
 	if resp.Diagnostics.HasError() {
@@ -114,7 +146,13 @@ func (d *NetworkInterfaceDataSource) Read(ctx context.Context, req datasource.Re
 		resp.Diagnostics.AddError("Error resolving Cobbler NetworkInterface uid", err.Error())
 		return
 	}
-	uid, ok := clientpkg.ResolveUnique(&resp.Diagnostics, "NetworkInterface", data.Name.ValueString(), matches, func(n *cobbler.NetworkInterface) string { return n.Uid })
+	uid, ok := clientpkg.ResolveUnique(
+		&resp.Diagnostics,
+		"NetworkInterface",
+		data.Name.ValueString(),
+		matches,
+		func(n *cobbler.NetworkInterface) string { return n.Uid },
+	)
 	if !ok {
 		return
 	}

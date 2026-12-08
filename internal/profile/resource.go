@@ -49,8 +49,9 @@ func (r *ProfileResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 				},
 			},
 			"uid": schema.StringAttribute{
-				Description: "Server-assigned UID for this profile. Use this as the value for `cobbler_profile.parent` or `cobbler_system.profile`.",
-				Computed:    true,
+				Description: "Server-assigned UID for this profile. Use this as the value for " +
+					"`cobbler_profile.parent` or `cobbler_system.profile`.",
+				Computed: true,
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.UseStateForUnknown(),
 				},
@@ -84,25 +85,30 @@ func (r *ProfileResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 				Required:    true,
 			},
 			"next_server_v4": schema.StringAttribute{
-				Description: "The next_server_v4 option is used for DHCP/PXE as the IP of the TFTP server from which network boot files are downloaded. Usually, this will be the same IP as the server setting.",
-				Optional:    true,
-				Computed:    true,
+				Description: "The next_server_v4 option is used for DHCP/PXE as the IP of the TFTP server from " +
+					"which network boot files are downloaded. Usually, this will be the same IP as the server " +
+					"setting.",
+				Optional: true,
+				Computed: true,
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.UseStateForUnknown(),
 				},
 			},
 			"next_server_v6": schema.StringAttribute{
-				Description: "The next_server_v6 option is used for DHCP/PXE as the IP of the TFTP server from which network boot files are downloaded. Usually, this will be the same IP as the server setting.",
-				Optional:    true,
-				Computed:    true,
+				Description: "The next_server_v6 option is used for DHCP/PXE as the IP of the TFTP server from " +
+					"which network boot files are downloaded. Usually, this will be the same IP as the server " +
+					"setting.",
+				Optional: true,
+				Computed: true,
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.UseStateForUnknown(),
 				},
 			},
 			"parent": schema.StringAttribute{
-				Description: "The Cobbler UID of the parent profile this profile inherits settings from. Use `cobbler_profile.foo.uid`.",
-				Optional:    true,
-				Computed:    true,
+				Description: "The Cobbler UID of the parent profile this profile inherits settings from. Use " +
+					"`cobbler_profile.foo.uid`.",
+				Optional: true,
+				Computed: true,
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.UseStateForUnknown(),
 				},
@@ -437,7 +443,11 @@ func (r *ProfileResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 	}
 }
 
-func (r *ProfileResource) Configure(_ context.Context, req resource.ConfigureRequest, resp *resource.ConfigureResponse) {
+func (r *ProfileResource) Configure(
+	_ context.Context,
+	req resource.ConfigureRequest,
+	resp *resource.ConfigureResponse,
+) {
 	if req.ProviderData == nil {
 		return
 	}
@@ -491,7 +501,13 @@ func (r *ProfileResource) Read(ctx context.Context, req resource.ReadRequest, re
 			resp.Diagnostics.AddError("Error resolving Cobbler Profile uid", err.Error())
 			return
 		}
-		uid, ok := clientpkg.ResolveUnique(&resp.Diagnostics, "Profile", data.Name.ValueString(), matches, func(p *cobbler.Profile) string { return p.Uid })
+		uid, ok := clientpkg.ResolveUnique(
+			&resp.Diagnostics,
+			"Profile",
+			data.Name.ValueString(),
+			matches,
+			func(p *cobbler.Profile) string { return p.Uid },
+		)
 		if !ok {
 			return
 		}
@@ -563,7 +579,11 @@ func (r *ProfileResource) Delete(ctx context.Context, req resource.DeleteRequest
 	}
 }
 
-func (r *ProfileResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
+func (r *ProfileResource) ImportState(
+	ctx context.Context,
+	req resource.ImportStateRequest,
+	resp *resource.ImportStateResponse,
+) {
 	resource.ImportStatePassthroughID(ctx, path.Root("name"), req, resp)
 }
 

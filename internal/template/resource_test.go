@@ -81,7 +81,11 @@ func TestAccTemplateResource_importNotFound(t *testing.T) {
 			{
 				Config: testAccTemplateResourceImportNotFound,
 				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr("cobbler_template.notfound", "name", "foo-resource-template-import-not-found"),
+					resource.TestCheckResourceAttr(
+						"cobbler_template.notfound",
+						"name",
+						"foo-resource-template-import-not-found",
+					),
 				),
 			},
 			{

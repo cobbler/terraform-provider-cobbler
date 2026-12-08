@@ -18,7 +18,11 @@ func TestAccDistroGroupResource_basic(t *testing.T) {
 			{
 				Config: testAccDistroGroupResourceBasic,
 				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr("cobbler_distro_group.foo", "name", "foo-resource-distro-group-basic"),
+					resource.TestCheckResourceAttr(
+						"cobbler_distro_group.foo",
+						"name",
+						"foo-resource-distro-group-basic",
+					),
 					resource.TestCheckResourceAttr("cobbler_distro_group.foo", "comment", "A distro group"),
 				),
 			},
@@ -55,7 +59,12 @@ func TestAccDistroGroupResource_change(t *testing.T) {
 				Check: resource.ComposeTestCheckFunc(
 					resource.TestCheckResourceAttr("cobbler_distro_group.foo", "comment", "A distro group"),
 					resource.TestCheckResourceAttr("cobbler_distro_group.foo", "items.#", "1"),
-					resource.TestCheckResourceAttrPair("cobbler_distro_group.foo", "items.0", "cobbler_distro.a", "uid"),
+					resource.TestCheckResourceAttrPair(
+						"cobbler_distro_group.foo",
+						"items.0",
+						"cobbler_distro.a",
+						"uid",
+					),
 				),
 			},
 			{
@@ -64,8 +73,18 @@ func TestAccDistroGroupResource_change(t *testing.T) {
 				Check: resource.ComposeTestCheckFunc(
 					resource.TestCheckResourceAttr("cobbler_distro_group.foo", "comment", "A distro group updated"),
 					resource.TestCheckResourceAttr("cobbler_distro_group.foo", "items.#", "2"),
-					resource.TestCheckResourceAttrPair("cobbler_distro_group.foo", "items.0", "cobbler_distro.a", "uid"),
-					resource.TestCheckResourceAttrPair("cobbler_distro_group.foo", "items.1", "cobbler_distro.b", "uid"),
+					resource.TestCheckResourceAttrPair(
+						"cobbler_distro_group.foo",
+						"items.0",
+						"cobbler_distro.a",
+						"uid",
+					),
+					resource.TestCheckResourceAttrPair(
+						"cobbler_distro_group.foo",
+						"items.1",
+						"cobbler_distro.b",
+						"uid",
+					),
 				),
 			},
 			{
@@ -73,7 +92,12 @@ func TestAccDistroGroupResource_change(t *testing.T) {
 				Config: testAccDistroGroupResourceChange3,
 				Check: resource.ComposeTestCheckFunc(
 					resource.TestCheckResourceAttr("cobbler_distro_group.foo", "items.#", "1"),
-					resource.TestCheckResourceAttrPair("cobbler_distro_group.foo", "items.0", "cobbler_distro.b", "uid"),
+					resource.TestCheckResourceAttrPair(
+						"cobbler_distro_group.foo",
+						"items.0",
+						"cobbler_distro.b",
+						"uid",
+					),
 				),
 			},
 			{
@@ -145,8 +169,17 @@ func TestAccDistroGroupResource_parent(t *testing.T) {
 			{
 				Config: testAccDistroGroupResourceParent,
 				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr("cobbler_distro_group.child", "name", "foo-resource-distro-group-parent-child"),
-					resource.TestCheckResourceAttrPair("cobbler_distro_group.child", "parent", "cobbler_distro_group.parent", "uid"),
+					resource.TestCheckResourceAttr(
+						"cobbler_distro_group.child",
+						"name",
+						"foo-resource-distro-group-parent-child",
+					),
+					resource.TestCheckResourceAttrPair(
+						"cobbler_distro_group.child",
+						"parent",
+						"cobbler_distro_group.parent",
+						"uid",
+					),
 				),
 			},
 			{

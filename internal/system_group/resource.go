@@ -28,13 +28,18 @@ func NewResource() resource.Resource {
 	return &SystemGroupResource{}
 }
 
-func (r *SystemGroupResource) Metadata(_ context.Context, req resource.MetadataRequest, resp *resource.MetadataResponse) {
+func (r *SystemGroupResource) Metadata(
+	_ context.Context,
+	req resource.MetadataRequest,
+	resp *resource.MetadataResponse,
+) {
 	resp.TypeName = req.ProviderTypeName + "_system_group"
 }
 
 func (r *SystemGroupResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		Description: "`cobbler_system_group` manages a Cobbler 4.0.0+ system group (a named collection of distros for bulk operations).",
+		Description: "`cobbler_system_group` manages a Cobbler 4.0.0+ system group (a named collection of " +
+			"distros for bulk operations).",
 		Attributes: map[string]schema.Attribute{
 			"name": schema.StringAttribute{
 				Description: "Name of the group. Changing this forces a new resource.",
@@ -79,7 +84,11 @@ func (r *SystemGroupResource) Schema(_ context.Context, _ resource.SchemaRequest
 	}
 }
 
-func (r *SystemGroupResource) Configure(_ context.Context, req resource.ConfigureRequest, resp *resource.ConfigureResponse) {
+func (r *SystemGroupResource) Configure(
+	_ context.Context,
+	req resource.ConfigureRequest,
+	resp *resource.ConfigureResponse,
+) {
 	if req.ProviderData == nil {
 		return
 	}
@@ -124,7 +133,12 @@ func groupToModel(ctx context.Context, g cobbler.SystemGroup, data *systemGroupR
 	data.Items = l
 }
 
-func groupToDataSourceModel(ctx context.Context, g cobbler.SystemGroup, data *systemGroupDataSourceModel, diags *diag.Diagnostics) {
+func groupToDataSourceModel(
+	ctx context.Context,
+	g cobbler.SystemGroup,
+	data *systemGroupDataSourceModel,
+	diags *diag.Diagnostics,
+) {
 	data.Name = types.StringValue(g.Name)
 	data.UID = types.StringValue(g.Uid)
 	data.Comment = types.StringValue(g.Comment)
@@ -179,7 +193,13 @@ func (r *SystemGroupResource) Read(ctx context.Context, req resource.ReadRequest
 			resp.Diagnostics.AddError("Error resolving Cobbler SystemGroup uid", err.Error())
 			return
 		}
-		uid, ok := clientpkg.ResolveUnique(&resp.Diagnostics, "SystemGroup", data.Name.ValueString(), matches, func(sg *cobbler.SystemGroup) string { return sg.Uid })
+		uid, ok := clientpkg.ResolveUnique(
+			&resp.Diagnostics,
+			"SystemGroup",
+			data.Name.ValueString(),
+			matches,
+			func(sg *cobbler.SystemGroup) string { return sg.Uid },
+		)
 		if !ok {
 			return
 		}
@@ -249,6 +269,10 @@ func (r *SystemGroupResource) Delete(ctx context.Context, req resource.DeleteReq
 	}
 }
 
-func (r *SystemGroupResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
+func (r *SystemGroupResource) ImportState(
+	ctx context.Context,
+	req resource.ImportStateRequest,
+	resp *resource.ImportStateResponse,
+) {
 	resource.ImportStatePassthroughID(ctx, path.Root("name"), req, resp)
 }

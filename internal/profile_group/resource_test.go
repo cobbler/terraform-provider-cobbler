@@ -18,7 +18,11 @@ func TestAccProfileGroupResource_basic(t *testing.T) {
 			{
 				Config: testAccProfileGroupResourceBasic,
 				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr("cobbler_profile_group.foo", "name", "foo-resource-profile-group-basic"),
+					resource.TestCheckResourceAttr(
+						"cobbler_profile_group.foo",
+						"name",
+						"foo-resource-profile-group-basic",
+					),
 					resource.TestCheckResourceAttr("cobbler_profile_group.foo", "comment", "A profile group"),
 				),
 			},
@@ -55,7 +59,12 @@ func TestAccProfileGroupResource_change(t *testing.T) {
 				Check: resource.ComposeTestCheckFunc(
 					resource.TestCheckResourceAttr("cobbler_profile_group.foo", "comment", "A profile group"),
 					resource.TestCheckResourceAttr("cobbler_profile_group.foo", "items.#", "1"),
-					resource.TestCheckResourceAttrPair("cobbler_profile_group.foo", "items.0", "cobbler_profile.a", "uid"),
+					resource.TestCheckResourceAttrPair(
+						"cobbler_profile_group.foo",
+						"items.0",
+						"cobbler_profile.a",
+						"uid",
+					),
 				),
 			},
 			{
@@ -64,8 +73,18 @@ func TestAccProfileGroupResource_change(t *testing.T) {
 				Check: resource.ComposeTestCheckFunc(
 					resource.TestCheckResourceAttr("cobbler_profile_group.foo", "comment", "A profile group updated"),
 					resource.TestCheckResourceAttr("cobbler_profile_group.foo", "items.#", "2"),
-					resource.TestCheckResourceAttrPair("cobbler_profile_group.foo", "items.0", "cobbler_profile.a", "uid"),
-					resource.TestCheckResourceAttrPair("cobbler_profile_group.foo", "items.1", "cobbler_profile.b", "uid"),
+					resource.TestCheckResourceAttrPair(
+						"cobbler_profile_group.foo",
+						"items.0",
+						"cobbler_profile.a",
+						"uid",
+					),
+					resource.TestCheckResourceAttrPair(
+						"cobbler_profile_group.foo",
+						"items.1",
+						"cobbler_profile.b",
+						"uid",
+					),
 				),
 			},
 			{
@@ -73,7 +92,12 @@ func TestAccProfileGroupResource_change(t *testing.T) {
 				Config: testAccProfileGroupResourceChange3,
 				Check: resource.ComposeTestCheckFunc(
 					resource.TestCheckResourceAttr("cobbler_profile_group.foo", "items.#", "1"),
-					resource.TestCheckResourceAttrPair("cobbler_profile_group.foo", "items.0", "cobbler_profile.b", "uid"),
+					resource.TestCheckResourceAttrPair(
+						"cobbler_profile_group.foo",
+						"items.0",
+						"cobbler_profile.b",
+						"uid",
+					),
 				),
 			},
 			{
@@ -146,8 +170,17 @@ func TestAccProfileGroupResource_parent(t *testing.T) {
 			{
 				Config: testAccProfileGroupResourceParent,
 				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr("cobbler_profile_group.child", "name", "foo-resource-profile-group-parent-child"),
-					resource.TestCheckResourceAttrPair("cobbler_profile_group.child", "parent", "cobbler_profile_group.parent", "uid"),
+					resource.TestCheckResourceAttr(
+						"cobbler_profile_group.child",
+						"name",
+						"foo-resource-profile-group-parent-child",
+					),
+					resource.TestCheckResourceAttrPair(
+						"cobbler_profile_group.child",
+						"parent",
+						"cobbler_profile_group.parent",
+						"uid",
+					),
 				),
 			},
 			{

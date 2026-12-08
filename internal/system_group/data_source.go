@@ -20,7 +20,11 @@ func NewDataSource() datasource.DataSource {
 	return &SystemGroupDataSource{}
 }
 
-func (d *SystemGroupDataSource) Metadata(_ context.Context, req datasource.MetadataRequest, resp *datasource.MetadataResponse) {
+func (d *SystemGroupDataSource) Metadata(
+	_ context.Context,
+	req datasource.MetadataRequest,
+	resp *datasource.MetadataResponse,
+) {
 	resp.TypeName = req.ProviderTypeName + "_system_group"
 }
 
@@ -28,16 +32,27 @@ func (d *SystemGroupDataSource) Schema(_ context.Context, _ datasource.SchemaReq
 	resp.Schema = dsschema.Schema{
 		Description: "Use this data source to look up a Cobbler system group (4.0.0+).",
 		Attributes: map[string]dsschema.Attribute{
-			"name":    dsschema.StringAttribute{Description: "Name of the group.", Required: true},
-			"uid":     dsschema.StringAttribute{Description: "Server-assigned UID for this system group.", Computed: true},
+			"name": dsschema.StringAttribute{Description: "Name of the group.", Required: true},
+			"uid": dsschema.StringAttribute{
+				Description: "Server-assigned UID for this system group.",
+				Computed:    true,
+			},
 			"comment": dsschema.StringAttribute{Description: "Free form text description.", Computed: true},
 			"parent":  dsschema.StringAttribute{Description: "UID of the parent system group.", Computed: true},
-			"items":   dsschema.ListAttribute{Description: "System UIDs in the group.", Computed: true, ElementType: types.StringType},
+			"items": dsschema.ListAttribute{
+				Description: "System UIDs in the group.",
+				Computed:    true,
+				ElementType: types.StringType,
+			},
 		},
 	}
 }
 
-func (d *SystemGroupDataSource) Configure(_ context.Context, req datasource.ConfigureRequest, resp *datasource.ConfigureResponse) {
+func (d *SystemGroupDataSource) Configure(
+	_ context.Context,
+	req datasource.ConfigureRequest,
+	resp *datasource.ConfigureResponse,
+) {
 	if req.ProviderData == nil {
 		return
 	}
@@ -62,7 +77,13 @@ func (d *SystemGroupDataSource) Read(ctx context.Context, req datasource.ReadReq
 		resp.Diagnostics.AddError("Error resolving Cobbler SystemGroup uid", err.Error())
 		return
 	}
-	uid, ok := clientpkg.ResolveUnique(&resp.Diagnostics, "SystemGroup", data.Name.ValueString(), matches, func(sg *cobbler.SystemGroup) string { return sg.Uid })
+	uid, ok := clientpkg.ResolveUnique(
+		&resp.Diagnostics,
+		"SystemGroup",
+		data.Name.ValueString(),
+		matches,
+		func(sg *cobbler.SystemGroup) string { return sg.Uid },
+	)
 	if !ok {
 		return
 	}
