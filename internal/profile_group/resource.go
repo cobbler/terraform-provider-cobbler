@@ -28,13 +28,18 @@ func NewResource() resource.Resource {
 	return &ProfileGroupResource{}
 }
 
-func (r *ProfileGroupResource) Metadata(_ context.Context, req resource.MetadataRequest, resp *resource.MetadataResponse) {
+func (r *ProfileGroupResource) Metadata(
+	_ context.Context,
+	req resource.MetadataRequest,
+	resp *resource.MetadataResponse,
+) {
 	resp.TypeName = req.ProviderTypeName + "_profile_group"
 }
 
 func (r *ProfileGroupResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		Description: "`cobbler_profile_group` manages a Cobbler 4.0.0+ profile group (a named collection of distros for bulk operations).",
+		Description: "`cobbler_profile_group` manages a Cobbler 4.0.0+ profile group (a named collection of " +
+			"distros for bulk operations).",
 		Attributes: map[string]schema.Attribute{
 			"name": schema.StringAttribute{
 				Description: "Name of the group. Changing this forces a new resource.",
@@ -79,7 +84,11 @@ func (r *ProfileGroupResource) Schema(_ context.Context, _ resource.SchemaReques
 	}
 }
 
-func (r *ProfileGroupResource) Configure(_ context.Context, req resource.ConfigureRequest, resp *resource.ConfigureResponse) {
+func (r *ProfileGroupResource) Configure(
+	_ context.Context,
+	req resource.ConfigureRequest,
+	resp *resource.ConfigureResponse,
+) {
 	if req.ProviderData == nil {
 		return
 	}
@@ -109,7 +118,12 @@ func modelToGroup(ctx context.Context, data profileGroupResourceModel, diags *di
 	return g
 }
 
-func groupToModel(ctx context.Context, g cobbler.ProfileGroup, data *profileGroupResourceModel, diags *diag.Diagnostics) {
+func groupToModel(
+	ctx context.Context,
+	g cobbler.ProfileGroup,
+	data *profileGroupResourceModel,
+	diags *diag.Diagnostics,
+) {
 	data.Name = types.StringValue(g.Name)
 	data.UID = types.StringValue(g.Uid)
 	data.Comment = types.StringValue(g.Comment)
@@ -124,7 +138,12 @@ func groupToModel(ctx context.Context, g cobbler.ProfileGroup, data *profileGrou
 	data.Items = l
 }
 
-func groupToDataSourceModel(ctx context.Context, g cobbler.ProfileGroup, data *profileGroupDataSourceModel, diags *diag.Diagnostics) {
+func groupToDataSourceModel(
+	ctx context.Context,
+	g cobbler.ProfileGroup,
+	data *profileGroupDataSourceModel,
+	diags *diag.Diagnostics,
+) {
 	data.Name = types.StringValue(g.Name)
 	data.UID = types.StringValue(g.Uid)
 	data.Comment = types.StringValue(g.Comment)
@@ -179,7 +198,13 @@ func (r *ProfileGroupResource) Read(ctx context.Context, req resource.ReadReques
 			resp.Diagnostics.AddError("Error resolving Cobbler ProfileGroup uid", err.Error())
 			return
 		}
-		uid, ok := clientpkg.ResolveUnique(&resp.Diagnostics, "ProfileGroup", data.Name.ValueString(), matches, func(pg *cobbler.ProfileGroup) string { return pg.Uid })
+		uid, ok := clientpkg.ResolveUnique(
+			&resp.Diagnostics,
+			"ProfileGroup",
+			data.Name.ValueString(),
+			matches,
+			func(pg *cobbler.ProfileGroup) string { return pg.Uid },
+		)
 		if !ok {
 			return
 		}
@@ -249,6 +274,10 @@ func (r *ProfileGroupResource) Delete(ctx context.Context, req resource.DeleteRe
 	}
 }
 
-func (r *ProfileGroupResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
+func (r *ProfileGroupResource) ImportState(
+	ctx context.Context,
+	req resource.ImportStateRequest,
+	resp *resource.ImportStateResponse,
+) {
 	resource.ImportStatePassthroughID(ctx, path.Root("name"), req, resp)
 }

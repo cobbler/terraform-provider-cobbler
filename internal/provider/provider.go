@@ -47,25 +47,30 @@ func (p *CobblerProvider) Schema(_ context.Context, _ provider.SchemaRequest, re
 		Description: "The Cobbler provider is used to manage Cobbler resources.",
 		Attributes: map[string]schema.Attribute{
 			"url": schema.StringAttribute{
-				Description: "The url to the Cobbler service. This can also be specified with the `COBBLER_URL` shell environment variable.",
-				Optional:    true,
+				Description: "The url to the Cobbler service. This can also be specified with the `COBBLER_URL` " +
+					"shell environment variable.",
+				Optional: true,
 			},
 			"username": schema.StringAttribute{
-				Description: "The username to the Cobbler service. This can also be specified with the `COBBLER_USERNAME` shell environment variable.",
-				Optional:    true,
+				Description: "The username to the Cobbler service. This can also be specified with the " +
+					"`COBBLER_USERNAME` shell environment variable.",
+				Optional: true,
 			},
 			"password": schema.StringAttribute{
-				Description: "The password to the Cobbler service. This can also be specified with the `COBBLER_PASSWORD` shell environment variable.",
-				Optional:    true,
-				Sensitive:   true,
+				Description: "The password to the Cobbler service. This can also be specified with the " +
+					"`COBBLER_PASSWORD` shell environment variable.",
+				Optional:  true,
+				Sensitive: true,
 			},
 			"insecure": schema.BoolAttribute{
-				Description: "If set to true, SSL certificate errors are ignored. This can also be specified with the `COBBLER_INSECURE` shell environment variable.",
-				Optional:    true,
+				Description: "If set to true, SSL certificate errors are ignored. This can also be specified " +
+					"with the `COBBLER_INSECURE` shell environment variable.",
+				Optional: true,
 			},
 			"cacert_file": schema.StringAttribute{
-				Description: "The path or contents of an SSL CA certificate. This can also be specified with the `COBBLER_CACERT_FILE` shell environment variable.",
-				Optional:    true,
+				Description: "The path or contents of an SSL CA certificate. This can also be specified with the " +
+					"`COBBLER_CACERT_FILE` shell environment variable.",
+				Optional: true,
 			},
 		},
 	}
@@ -80,7 +85,11 @@ type providerModel struct {
 	CACertFile types.String `tfsdk:"cacert_file"`
 }
 
-func (p *CobblerProvider) Configure(ctx context.Context, req provider.ConfigureRequest, resp *provider.ConfigureResponse) {
+func (p *CobblerProvider) Configure(
+	ctx context.Context,
+	req provider.ConfigureRequest,
+	resp *provider.ConfigureResponse,
+) {
 	var data providerModel
 	resp.Diagnostics.Append(req.Config.Get(ctx, &data)...)
 	if resp.Diagnostics.HasError() {
@@ -112,7 +121,8 @@ func (p *CobblerProvider) Configure(ctx context.Context, req provider.ConfigureR
 		resp.Diagnostics.AddAttributeError(
 			path.Root("url"),
 			"Missing Cobbler URL",
-			"The provider cannot create the Cobbler client because there is a missing or empty value for the Cobbler URL. "+
+			"The provider cannot create the Cobbler client because there is a missing or empty value for the "+
+				"Cobbler URL. "+
 				"Set the url value in the configuration or use the COBBLER_URL environment variable.",
 		)
 	}
@@ -120,7 +130,8 @@ func (p *CobblerProvider) Configure(ctx context.Context, req provider.ConfigureR
 		resp.Diagnostics.AddAttributeError(
 			path.Root("username"),
 			"Missing Cobbler Username",
-			"The provider cannot create the Cobbler client because there is a missing or empty value for the Cobbler username. "+
+			"The provider cannot create the Cobbler client because there is a missing or empty value for the "+
+				"Cobbler username. "+
 				"Set the username value in the configuration or use the COBBLER_USERNAME environment variable.",
 		)
 	}
@@ -128,7 +139,8 @@ func (p *CobblerProvider) Configure(ctx context.Context, req provider.ConfigureR
 		resp.Diagnostics.AddAttributeError(
 			path.Root("password"),
 			"Missing Cobbler Password",
-			"The provider cannot create the Cobbler client because there is a missing or empty value for the Cobbler password. "+
+			"The provider cannot create the Cobbler client because there is a missing or empty value for the "+
+				"Cobbler password. "+
 				"Set the password value in the configuration or use the COBBLER_PASSWORD environment variable.",
 		)
 	}

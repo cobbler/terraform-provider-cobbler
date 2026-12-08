@@ -59,25 +59,28 @@ func (r *ImageResource) Schema(_ context.Context, _ resource.SchemaRequest, resp
 				Required:    true,
 			},
 			"arch": schema.StringAttribute{
-				Description: "The architecture of the image. Valid options are: i386, x86_64, ia64, ppc, ppc64, s390, arm.",
-				Optional:    true,
-				Computed:    true,
+				Description: "The architecture of the image. Valid options are: i386, x86_64, ia64, ppc, ppc64, " +
+					"s390, arm.",
+				Optional: true,
+				Computed: true,
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.UseStateForUnknown(),
 				},
 			},
 			"autoinstall": schema.StringAttribute{
-				Description: "Path to an autoinstall file (e.g. kickstart, preseed). Leave empty to inherit from defaults.",
-				Optional:    true,
-				Computed:    true,
+				Description: "Path to an autoinstall file (e.g. kickstart, preseed). Leave empty to inherit from " +
+					"defaults.",
+				Optional: true,
+				Computed: true,
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.UseStateForUnknown(),
 				},
 			},
 			"breed": schema.StringAttribute{
-				Description: "The \"breed\" of distribution. Valid options are: redhat, fedora, centos, scientific linux, suse, debian, and ubuntu.",
-				Optional:    true,
-				Computed:    true,
+				Description: "The \"breed\" of distribution. Valid options are: redhat, fedora, centos, " +
+					"scientific linux, suse, debian, and ubuntu.",
+				Optional: true,
+				Computed: true,
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.UseStateForUnknown(),
 				},
@@ -116,9 +119,10 @@ func (r *ImageResource) Schema(_ context.Context, _ resource.SchemaRequest, resp
 				},
 			},
 			"menu": schema.StringAttribute{
-				Description: "The Cobbler UID of the parent menu that this image appears under. Use `cobbler_menu.foo.uid`.",
-				Optional:    true,
-				Computed:    true,
+				Description: "The Cobbler UID of the parent menu that this image appears under. Use " +
+					"`cobbler_menu.foo.uid`.",
+				Optional: true,
+				Computed: true,
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.UseStateForUnknown(),
 				},
@@ -148,9 +152,10 @@ func (r *ImageResource) Schema(_ context.Context, _ resource.SchemaRequest, resp
 				},
 			},
 			"virt_disk_driver": schema.StringAttribute{
-				Description: "Disk driver for the virtual machine. Valid options are: raw, qcow2, qed, vdi, vdmk. Leave empty to inherit.",
-				Optional:    true,
-				Computed:    true,
+				Description: "Disk driver for the virtual machine. Valid options are: raw, qcow2, qed, vdi, " +
+					"vdmk. Leave empty to inherit.",
+				Optional: true,
+				Computed: true,
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.UseStateForUnknown(),
 				},
@@ -206,9 +211,10 @@ func (r *ImageResource) Schema(_ context.Context, _ resource.SchemaRequest, resp
 				},
 			},
 			"virt_type": schema.StringAttribute{
-				Description: "Virtualization type. Valid options are: qemu, kvm, xenpv, xenfv, vmware, vmwarew, openvz, auto. Leave empty to inherit.",
-				Optional:    true,
-				Computed:    true,
+				Description: "Virtualization type. Valid options are: qemu, kvm, xenpv, xenfv, vmware, vmwarew, " +
+					"openvz, auto. Leave empty to inherit.",
+				Optional: true,
+				Computed: true,
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.UseStateForUnknown(),
 				},
@@ -351,7 +357,13 @@ func (r *ImageResource) Read(ctx context.Context, req resource.ReadRequest, resp
 			resp.Diagnostics.AddError("Error resolving Cobbler Image uid", err.Error())
 			return
 		}
-		uid, ok := clientpkg.ResolveUnique(&resp.Diagnostics, "Image", data.Name.ValueString(), matches, func(i *cobbler.Image) string { return i.Uid })
+		uid, ok := clientpkg.ResolveUnique(
+			&resp.Diagnostics,
+			"Image",
+			data.Name.ValueString(),
+			matches,
+			func(i *cobbler.Image) string { return i.Uid },
+		)
 		if !ok {
 			return
 		}
@@ -423,7 +435,11 @@ func (r *ImageResource) Delete(ctx context.Context, req resource.DeleteRequest, 
 	}
 }
 
-func (r *ImageResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
+func (r *ImageResource) ImportState(
+	ctx context.Context,
+	req resource.ImportStateRequest,
+	resp *resource.ImportStateResponse,
+) {
 	resource.ImportStatePassthroughID(ctx, path.Root("name"), req, resp)
 }
 

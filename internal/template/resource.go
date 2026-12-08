@@ -45,7 +45,8 @@ var uriAttrTypes = map[string]attr.Type{
 
 func (r *TemplateResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		Description: "`cobbler_template` manages an autoinstall template within Cobbler (4.0.0+). Replaces the legacy `cobbler_snippet` and `cobbler_template_file` resources.",
+		Description: "`cobbler_template` manages an autoinstall template within Cobbler (4.0.0+). Replaces the " +
+			"legacy `cobbler_snippet` and `cobbler_template_file` resources.",
 		Attributes: map[string]schema.Attribute{
 			"name": schema.StringAttribute{
 				Description: "The name of the template. Changing this forces a new resource.",
@@ -136,7 +137,11 @@ func (r *TemplateResource) Schema(_ context.Context, _ resource.SchemaRequest, r
 	}
 }
 
-func (r *TemplateResource) Configure(_ context.Context, req resource.ConfigureRequest, resp *resource.ConfigureResponse) {
+func (r *TemplateResource) Configure(
+	_ context.Context,
+	req resource.ConfigureRequest,
+	resp *resource.ConfigureResponse,
+) {
 	if req.ProviderData == nil {
 		return
 	}
@@ -215,7 +220,13 @@ func templateContent(client cobbler.Client, tpl cobbler.Template, diags *diag.Di
 	return content
 }
 
-func templateToModel(ctx context.Context, client cobbler.Client, tpl cobbler.Template, data *templateResourceModel, diags *diag.Diagnostics) {
+func templateToModel(
+	ctx context.Context,
+	client cobbler.Client,
+	tpl cobbler.Template,
+	data *templateResourceModel,
+	diags *diag.Diagnostics,
+) {
 	data.Name = types.StringValue(tpl.Name)
 	data.UID = types.StringValue(tpl.Uid)
 	data.Comment = types.StringValue(tpl.Comment)
@@ -233,7 +244,13 @@ func templateToModel(ctx context.Context, client cobbler.Client, tpl cobbler.Tem
 	data.Tags = tagsList
 }
 
-func templateToDataSourceModel(ctx context.Context, client cobbler.Client, tpl cobbler.Template, data *templateDataSourceModel, diags *diag.Diagnostics) {
+func templateToDataSourceModel(
+	ctx context.Context,
+	client cobbler.Client,
+	tpl cobbler.Template,
+	data *templateDataSourceModel,
+	diags *diag.Diagnostics,
+) {
 	data.Name = types.StringValue(tpl.Name)
 	data.UID = types.StringValue(tpl.Uid)
 	data.Comment = types.StringValue(tpl.Comment)
@@ -303,7 +320,13 @@ func (r *TemplateResource) Read(ctx context.Context, req resource.ReadRequest, r
 			resp.Diagnostics.AddError("Error resolving Cobbler Template uid", err.Error())
 			return
 		}
-		uid, ok := clientpkg.ResolveUnique(&resp.Diagnostics, "Template", data.Name.ValueString(), matches, func(t *cobbler.Template) string { return t.Uid })
+		uid, ok := clientpkg.ResolveUnique(
+			&resp.Diagnostics,
+			"Template",
+			data.Name.ValueString(),
+			matches,
+			func(t *cobbler.Template) string { return t.Uid },
+		)
 		if !ok {
 			return
 		}
@@ -403,6 +426,10 @@ func (r *TemplateResource) Delete(ctx context.Context, req resource.DeleteReques
 	}
 }
 
-func (r *TemplateResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
+func (r *TemplateResource) ImportState(
+	ctx context.Context,
+	req resource.ImportStateRequest,
+	resp *resource.ImportStateResponse,
+) {
 	resource.ImportStatePassthroughID(ctx, path.Root("name"), req, resp)
 }

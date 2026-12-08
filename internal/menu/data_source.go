@@ -21,7 +21,11 @@ func NewDataSource() datasource.DataSource {
 	return &MenuDataSource{}
 }
 
-func (d *MenuDataSource) Metadata(_ context.Context, req datasource.MetadataRequest, resp *datasource.MetadataResponse) {
+func (d *MenuDataSource) Metadata(
+	_ context.Context,
+	req datasource.MetadataRequest,
+	resp *datasource.MetadataResponse,
+) {
 	resp.TypeName = req.ProviderTypeName + "_menu"
 }
 
@@ -80,7 +84,11 @@ func (d *MenuDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, r
 	}
 }
 
-func (d *MenuDataSource) Configure(_ context.Context, req datasource.ConfigureRequest, resp *datasource.ConfigureResponse) {
+func (d *MenuDataSource) Configure(
+	_ context.Context,
+	req datasource.ConfigureRequest,
+	resp *datasource.ConfigureResponse,
+) {
 	if req.ProviderData == nil {
 		return
 	}
@@ -105,7 +113,13 @@ func (d *MenuDataSource) Read(ctx context.Context, req datasource.ReadRequest, r
 		resp.Diagnostics.AddError("Error resolving Cobbler Menu uid", err.Error())
 		return
 	}
-	uid, ok := clientpkg.ResolveUnique(&resp.Diagnostics, "Menu", data.Name.ValueString(), matches, func(m *cobbler.Menu) string { return m.Uid })
+	uid, ok := clientpkg.ResolveUnique(
+		&resp.Diagnostics,
+		"Menu",
+		data.Name.ValueString(),
+		matches,
+		func(m *cobbler.Menu) string { return m.Uid },
+	)
 	if !ok {
 		return
 	}

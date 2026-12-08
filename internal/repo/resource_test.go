@@ -19,7 +19,11 @@ func TestAccRepoResource_basic(t *testing.T) {
 					resource.TestCheckResourceAttr("cobbler_repo.foo", "name", "foo"),
 					resource.TestCheckResourceAttr("cobbler_repo.foo", "breed", "apt"),
 					resource.TestCheckResourceAttr("cobbler_repo.foo", "arch", "x86_64"),
-					resource.TestCheckResourceAttr("cobbler_repo.foo", "mirror", "http://us.archive.ubuntu.com/ubuntu/"),
+					resource.TestCheckResourceAttr(
+						"cobbler_repo.foo",
+						"mirror",
+						"http://us.archive.ubuntu.com/ubuntu/",
+					),
 				),
 			},
 			{
@@ -114,7 +118,11 @@ func TestAccRepoResource_importNotFound(t *testing.T) {
 			{
 				Config: testAccRepoResourceImportNotFound,
 				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr("cobbler_repo.notfound", "name", "foo-resource-repo-import-not-found"),
+					resource.TestCheckResourceAttr(
+						"cobbler_repo.notfound",
+						"name",
+						"foo-resource-repo-import-not-found",
+					),
 				),
 			},
 			{

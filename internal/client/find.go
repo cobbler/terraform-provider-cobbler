@@ -13,7 +13,12 @@ import (
 // Cobbler item names are not guaranteed unique across the whole server for every item type
 // (e.g. NetworkInterface names are only unique per-system), so a name-based lookup can
 // legitimately return zero or more than one result; callers must not silently pick one.
-func ResolveUnique[T any](diags *diag.Diagnostics, typeName, name string, matches []T, uidOf func(T) string) (string, bool) {
+func ResolveUnique[T any](
+	diags *diag.Diagnostics,
+	typeName, name string,
+	matches []T,
+	uidOf func(T) string,
+) (string, bool) {
 	switch len(matches) {
 	case 0:
 		diags.AddError(
@@ -26,7 +31,13 @@ func ResolveUnique[T any](diags *diag.Diagnostics, typeName, name string, matche
 	default:
 		diags.AddError(
 			fmt.Sprintf("Ambiguous Cobbler %s name", typeName),
-			fmt.Sprintf("Found %d %s items with name %q; expected exactly one. Cobbler item names are not guaranteed to be globally unique for every item type.", len(matches), typeName, name),
+			fmt.Sprintf(
+				"Found %d %s items with name %q; expected exactly one. Cobbler item names are not guaranteed to "+
+					"be globally unique for every item type.",
+				len(matches),
+				typeName,
+				name,
+			),
 		)
 		return "", false
 	}

@@ -53,17 +53,19 @@ func (r *DistroResource) Schema(_ context.Context, _ resource.SchemaRequest, res
 				},
 			},
 			"arch": schema.StringAttribute{
-				Description: "The architecture of the distro. Valid options are: i386, x86_64, ia64, ppc, ppc64, s390, arm.",
-				Optional:    true,
-				Computed:    true,
+				Description: "The architecture of the distro. Valid options are: i386, x86_64, ia64, ppc, ppc64, " +
+					"s390, arm.",
+				Optional: true,
+				Computed: true,
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.UseStateForUnknown(),
 				},
 			},
 			"breed": schema.StringAttribute{
-				Description: "The \"breed\" of distribution. Valid options are: redhat, fedora, centos, scientific linux, suse, debian, and ubuntu.",
-				Optional:    true,
-				Computed:    true,
+				Description: "The \"breed\" of distribution. Valid options are: redhat, fedora, centos, " +
+					"scientific linux, suse, debian, and ubuntu.",
+				Optional: true,
+				Computed: true,
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.UseStateForUnknown(),
 				},
@@ -77,12 +79,14 @@ func (r *DistroResource) Schema(_ context.Context, _ resource.SchemaRequest, res
 				},
 			},
 			"initrd": schema.StringAttribute{
-				Description: "Absolute path to initrd on filesystem. This must already exist prior to creating the distro.",
-				Required:    true,
+				Description: "Absolute path to initrd on filesystem. This must already exist prior to creating " +
+					"the distro.",
+				Required: true,
 			},
 			"kernel": schema.StringAttribute{
-				Description: "Absolute path to kernel on filesystem. This must already exist prior to creating the distro.",
-				Required:    true,
+				Description: "Absolute path to kernel on filesystem. This must already exist prior to creating " +
+					"the distro.",
+				Required: true,
 			},
 			"remote_boot_initrd": schema.StringAttribute{
 				Description: "URL the bootloader directly retrieves and boots from.",
@@ -109,9 +113,10 @@ func (r *DistroResource) Schema(_ context.Context, _ resource.SchemaRequest, res
 				},
 			},
 			"source_tree_path": schema.StringAttribute{
-				Description: "The original location of the distro's source tree on disk, for use by the optional dynamic_httpd manager.",
-				Optional:    true,
-				Computed:    true,
+				Description: "The original location of the distro's source tree on disk, for use by the optional " +
+					"dynamic_httpd manager.",
+				Optional: true,
+				Computed: true,
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.UseStateForUnknown(),
 				},
@@ -268,7 +273,13 @@ func (r *DistroResource) Read(ctx context.Context, req resource.ReadRequest, res
 			resp.Diagnostics.AddError("Error resolving Cobbler Distro uid", err.Error())
 			return
 		}
-		uid, ok := clientpkg.ResolveUnique(&resp.Diagnostics, "Distro", data.Name.ValueString(), matches, func(d *cobbler.Distro) string { return d.Uid })
+		uid, ok := clientpkg.ResolveUnique(
+			&resp.Diagnostics,
+			"Distro",
+			data.Name.ValueString(),
+			matches,
+			func(d *cobbler.Distro) string { return d.Uid },
+		)
 		if !ok {
 			return
 		}
@@ -340,7 +351,11 @@ func (r *DistroResource) Delete(ctx context.Context, req resource.DeleteRequest,
 	}
 }
 
-func (r *DistroResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
+func (r *DistroResource) ImportState(
+	ctx context.Context,
+	req resource.ImportStateRequest,
+	resp *resource.ImportStateResponse,
+) {
 	resource.ImportStatePassthroughID(ctx, path.Root("name"), req, resp)
 }
 

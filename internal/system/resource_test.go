@@ -168,7 +168,11 @@ func TestAccSystemResource_importNotFound(t *testing.T) {
 			{
 				Config: testAccSystemResourceImportNotFound,
 				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr("cobbler_system.notfound", "name", "foo-resource-system-import-not-found"),
+					resource.TestCheckResourceAttr(
+						"cobbler_system.notfound",
+						"name",
+						"foo-resource-system-import-not-found",
+					),
 				),
 			},
 			{

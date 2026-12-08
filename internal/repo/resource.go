@@ -55,9 +55,10 @@ func (r *RepoResource) Schema(_ context.Context, _ resource.SchemaRequest, resp 
 				},
 			},
 			"arch": schema.StringAttribute{
-				Description: "The architecture of the repo. Valid options are: i386, x86_64, ia64, ppc, ppc64, s390, arm.",
-				Optional:    true,
-				Computed:    true,
+				Description: "The architecture of the repo. Valid options are: i386, x86_64, ia64, ppc, ppc64, " +
+					"s390, arm.",
+				Optional: true,
+				Computed: true,
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.UseStateForUnknown(),
 				},
@@ -116,7 +117,8 @@ func (r *RepoResource) Schema(_ context.Context, _ resource.SchemaRequest, resp 
 				},
 			},
 			"apt_components": schema.ListAttribute{
-				Description: "List of Apt components such as main, restricted, universe. Applicable to apt breeds only.",
+				Description: "List of Apt components such as main, restricted, universe. Applicable to apt " +
+					"breeds only.",
 				ElementType: types.StringType,
 				Optional:    true,
 				Computed:    true,
@@ -125,7 +127,8 @@ func (r *RepoResource) Schema(_ context.Context, _ resource.SchemaRequest, resp 
 				},
 			},
 			"apt_dists": schema.ListAttribute{
-				Description: "List of Apt distribution names such as focal, focal-updates. Applicable to apt breeds only.",
+				Description: "List of Apt distribution names such as focal, focal-updates. Applicable to apt " +
+					"breeds only.",
 				ElementType: types.StringType,
 				Optional:    true,
 				Computed:    true,
@@ -264,7 +267,13 @@ func (r *RepoResource) Read(ctx context.Context, req resource.ReadRequest, resp 
 			resp.Diagnostics.AddError("Error resolving Cobbler Repo uid", err.Error())
 			return
 		}
-		uid, ok := clientpkg.ResolveUnique(&resp.Diagnostics, "Repo", data.Name.ValueString(), matches, func(rp *cobbler.Repo) string { return rp.Uid })
+		uid, ok := clientpkg.ResolveUnique(
+			&resp.Diagnostics,
+			"Repo",
+			data.Name.ValueString(),
+			matches,
+			func(rp *cobbler.Repo) string { return rp.Uid },
+		)
 		if !ok {
 			return
 		}
@@ -336,7 +345,11 @@ func (r *RepoResource) Delete(ctx context.Context, req resource.DeleteRequest, r
 	}
 }
 
-func (r *RepoResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
+func (r *RepoResource) ImportState(
+	ctx context.Context,
+	req resource.ImportStateRequest,
+	resp *resource.ImportStateResponse,
+) {
 	resource.ImportStatePassthroughID(ctx, path.Root("name"), req, resp)
 }
 

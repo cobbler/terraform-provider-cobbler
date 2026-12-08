@@ -138,7 +138,12 @@ func TestTemplateResource_Create_RefusesImportlibSchema(t *testing.T) {
 }
 
 func TestTemplateResource_Read_RefusesBuiltInTemplate(t *testing.T) {
-	r := &TemplateResource{client: cobbler.NewClient(&cannedResponseHTTPClient{body: []byte(builtInTemplateGetResponse)}, cobbler.ClientConfig{})}
+	r := &TemplateResource{
+		client: cobbler.NewClient(
+			&cannedResponseHTTPClient{body: []byte(builtInTemplateGetResponse)},
+			cobbler.ClientConfig{},
+		),
+	}
 
 	data := templateResourceModel{
 		Name:         types.StringValue("placeholder"),

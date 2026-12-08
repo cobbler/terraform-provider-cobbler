@@ -131,7 +131,11 @@ func TestAccMenuResource_importNotFound(t *testing.T) {
 			{
 				Config: testAccMenuResourceImportNotFound,
 				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr("cobbler_menu.notfound", "name", "foo-resource-menu-import-not-found"),
+					resource.TestCheckResourceAttr(
+						"cobbler_menu.notfound",
+						"name",
+						"foo-resource-menu-import-not-found",
+					),
 				),
 			},
 			{

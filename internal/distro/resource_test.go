@@ -108,8 +108,15 @@ func TestAccDistroResource_sourceRepos(t *testing.T) {
 					if err != nil {
 						t.Fatalf("failed to resolve distro handle: %v", err)
 					}
-					_, err = acctest.CobblerApiClient.Call("modify_distro", handle, []string{"source_repos"},
-						[][]string{{"http://example.com/repo1.repo", "http://example.com/repo1"}}, acctest.CobblerApiClient.Token)
+					_, err = acctest.CobblerApiClient.Call(
+						"modify_distro",
+						handle,
+						[]string{"source_repos"},
+						[][]string{
+							{"http://example.com/repo1.repo", "http://example.com/repo1"},
+						},
+						acctest.CobblerApiClient.Token,
+					)
 					if err != nil {
 						t.Fatalf("failed to set source_repos: %v", err)
 					}
@@ -148,7 +155,11 @@ func TestAccDistroResource_importNotFound(t *testing.T) {
 			{
 				Config: testAccDistroResourceImportNotFound,
 				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr("cobbler_distro.notfound", "name", "foo-resource-distro-import-not-found"),
+					resource.TestCheckResourceAttr(
+						"cobbler_distro.notfound",
+						"name",
+						"foo-resource-distro-import-not-found",
+					),
 				),
 			},
 			{

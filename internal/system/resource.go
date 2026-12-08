@@ -48,8 +48,9 @@ func (r *SystemResource) Schema(_ context.Context, _ resource.SchemaRequest, res
 				},
 			},
 			"uid": schema.StringAttribute{
-				Description: "Server-assigned UID for this system. Use this as the value for `cobbler_network_interface.system`.",
-				Computed:    true,
+				Description: "Server-assigned UID for this system. Use this as the value for " +
+					"`cobbler_network_interface.system`.",
+				Computed: true,
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.UseStateForUnknown(),
 				},
@@ -87,9 +88,10 @@ func (r *SystemResource) Schema(_ context.Context, _ resource.SchemaRequest, res
 				},
 			},
 			"image": schema.StringAttribute{
-				Description: "The Cobbler UID of the parent image (if no profile is used). Use `cobbler_image.foo.uid`.",
-				Optional:    true,
-				Computed:    true,
+				Description: "The Cobbler UID of the parent image (if no profile is used). Use " +
+					"`cobbler_image.foo.uid`.",
+				Optional: true,
+				Computed: true,
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.UseStateForUnknown(),
 				},
@@ -129,17 +131,21 @@ func (r *SystemResource) Schema(_ context.Context, _ resource.SchemaRequest, res
 				},
 			},
 			"next_server_v4": schema.StringAttribute{
-				Description: "The next_server_v4 option is used for DHCP/PXE as the IP of the TFTP server from which network boot files are downloaded. Usually, this will be the same IP as the server setting.",
-				Optional:    true,
-				Computed:    true,
+				Description: "The next_server_v4 option is used for DHCP/PXE as the IP of the TFTP server from " +
+					"which network boot files are downloaded. Usually, this will be the same IP as the server " +
+					"setting.",
+				Optional: true,
+				Computed: true,
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.UseStateForUnknown(),
 				},
 			},
 			"next_server_v6": schema.StringAttribute{
-				Description: "The next_server_v6 option is used for DHCP/PXE as the IP of the TFTP server from which network boot files are downloaded. Usually, this will be the same IP as the server setting.",
-				Optional:    true,
-				Computed:    true,
+				Description: "The next_server_v6 option is used for DHCP/PXE as the IP of the TFTP server from " +
+					"which network boot files are downloaded. Usually, this will be the same IP as the server " +
+					"setting.",
+				Optional: true,
+				Computed: true,
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.UseStateForUnknown(),
 				},
@@ -560,7 +566,13 @@ func (r *SystemResource) Read(ctx context.Context, req resource.ReadRequest, res
 			resp.Diagnostics.AddError("Error resolving Cobbler System uid", err.Error())
 			return
 		}
-		uid, ok := clientpkg.ResolveUnique(&resp.Diagnostics, "System", data.Name.ValueString(), matches, func(s *cobbler.System) string { return s.Uid })
+		uid, ok := clientpkg.ResolveUnique(
+			&resp.Diagnostics,
+			"System",
+			data.Name.ValueString(),
+			matches,
+			func(s *cobbler.System) string { return s.Uid },
+		)
 		if !ok {
 			return
 		}
@@ -639,7 +651,11 @@ func (r *SystemResource) Delete(ctx context.Context, req resource.DeleteRequest,
 	}
 }
 
-func (r *SystemResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
+func (r *SystemResource) ImportState(
+	ctx context.Context,
+	req resource.ImportStateRequest,
+	resp *resource.ImportStateResponse,
+) {
 	resource.ImportStatePassthroughID(ctx, path.Root("name"), req, resp)
 }
 

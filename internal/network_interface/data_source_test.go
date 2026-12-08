@@ -19,8 +19,16 @@ func TestAccNetworkInterfaceDataSource_basic(t *testing.T) {
 			{
 				Config: testAccNetworkInterfaceDataSourceBasic,
 				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr("data.cobbler_network_interface.eth0", "name", "eth0-foo-ds-network-interface"),
-					resource.TestCheckResourceAttr("data.cobbler_network_interface.eth0", "mac_address", "aa:bb:cc:dd:ee:ff"),
+					resource.TestCheckResourceAttr(
+						"data.cobbler_network_interface.eth0",
+						"name",
+						"eth0-foo-ds-network-interface",
+					),
+					resource.TestCheckResourceAttr(
+						"data.cobbler_network_interface.eth0",
+						"mac_address",
+						"aa:bb:cc:dd:ee:ff",
+					),
 					resource.TestCheckResourceAttrSet("data.cobbler_network_interface.eth0", "system"),
 				),
 			},

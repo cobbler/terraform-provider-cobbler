@@ -193,7 +193,13 @@ func (r *MenuResource) Read(ctx context.Context, req resource.ReadRequest, resp 
 			resp.Diagnostics.AddError("Error resolving Cobbler Menu uid", err.Error())
 			return
 		}
-		uid, ok := clientpkg.ResolveUnique(&resp.Diagnostics, "Menu", data.Name.ValueString(), matches, func(m *cobbler.Menu) string { return m.Uid })
+		uid, ok := clientpkg.ResolveUnique(
+			&resp.Diagnostics,
+			"Menu",
+			data.Name.ValueString(),
+			matches,
+			func(m *cobbler.Menu) string { return m.Uid },
+		)
 		if !ok {
 			return
 		}
@@ -265,7 +271,11 @@ func (r *MenuResource) Delete(ctx context.Context, req resource.DeleteRequest, r
 	}
 }
 
-func (r *MenuResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
+func (r *MenuResource) ImportState(
+	ctx context.Context,
+	req resource.ImportStateRequest,
+	resp *resource.ImportStateResponse,
+) {
 	resource.ImportStatePassthroughID(ctx, path.Root("name"), req, resp)
 }
 

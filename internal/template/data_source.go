@@ -20,7 +20,11 @@ func NewDataSource() datasource.DataSource {
 	return &TemplateDataSource{}
 }
 
-func (d *TemplateDataSource) Metadata(_ context.Context, req datasource.MetadataRequest, resp *datasource.MetadataResponse) {
+func (d *TemplateDataSource) Metadata(
+	_ context.Context,
+	req datasource.MetadataRequest,
+	resp *datasource.MetadataResponse,
+) {
 	resp.TypeName = req.ProviderTypeName + "_template"
 }
 
@@ -28,8 +32,11 @@ func (d *TemplateDataSource) Schema(_ context.Context, _ datasource.SchemaReques
 	resp.Schema = dsschema.Schema{
 		Description: "Use this data source to look up a Cobbler template (4.0.0+).",
 		Attributes: map[string]dsschema.Attribute{
-			"name":          dsschema.StringAttribute{Description: "The name of the template.", Required: true},
-			"uid":           dsschema.StringAttribute{Description: "Server-assigned UID for this template.", Computed: true},
+			"name": dsschema.StringAttribute{Description: "The name of the template.", Required: true},
+			"uid": dsschema.StringAttribute{
+				Description: "Server-assigned UID for this template.",
+				Computed:    true,
+			},
 			"comment":       dsschema.StringAttribute{Description: "Free form text description.", Computed: true},
 			"template_type": dsschema.StringAttribute{Description: "The template engine.", Computed: true},
 			"uri": dsschema.SingleNestedAttribute{
@@ -40,14 +47,21 @@ func (d *TemplateDataSource) Schema(_ context.Context, _ datasource.SchemaReques
 					"path":   dsschema.StringAttribute{Computed: true},
 				},
 			},
-			"tags":     dsschema.ListAttribute{Description: "Tags.", Computed: true, ElementType: types.StringType},
-			"content":  dsschema.StringAttribute{Description: "The template body.", Computed: true},
-			"built_in": dsschema.BoolAttribute{Description: "Whether the template is built into Cobbler.", Computed: true},
+			"tags":    dsschema.ListAttribute{Description: "Tags.", Computed: true, ElementType: types.StringType},
+			"content": dsschema.StringAttribute{Description: "The template body.", Computed: true},
+			"built_in": dsschema.BoolAttribute{
+				Description: "Whether the template is built into Cobbler.",
+				Computed:    true,
+			},
 		},
 	}
 }
 
-func (d *TemplateDataSource) Configure(_ context.Context, req datasource.ConfigureRequest, resp *datasource.ConfigureResponse) {
+func (d *TemplateDataSource) Configure(
+	_ context.Context,
+	req datasource.ConfigureRequest,
+	resp *datasource.ConfigureResponse,
+) {
 	if req.ProviderData == nil {
 		return
 	}
@@ -72,7 +86,13 @@ func (d *TemplateDataSource) Read(ctx context.Context, req datasource.ReadReques
 		resp.Diagnostics.AddError("Error resolving Cobbler Template uid", err.Error())
 		return
 	}
-	uid, ok := clientpkg.ResolveUnique(&resp.Diagnostics, "Template", data.Name.ValueString(), matches, func(t *cobbler.Template) string { return t.Uid })
+	uid, ok := clientpkg.ResolveUnique(
+		&resp.Diagnostics,
+		"Template",
+		data.Name.ValueString(),
+		matches,
+		func(t *cobbler.Template) string { return t.Uid },
+	)
 	if !ok {
 		return
 	}

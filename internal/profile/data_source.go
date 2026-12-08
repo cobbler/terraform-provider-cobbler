@@ -21,7 +21,11 @@ func NewDataSource() datasource.DataSource {
 	return &ProfileDataSource{}
 }
 
-func (d *ProfileDataSource) Metadata(_ context.Context, req datasource.MetadataRequest, resp *datasource.MetadataResponse) {
+func (d *ProfileDataSource) Metadata(
+	_ context.Context,
+	req datasource.MetadataRequest,
+	resp *datasource.MetadataResponse,
+) {
 	resp.TypeName = req.ProviderTypeName + "_profile"
 }
 
@@ -34,8 +38,9 @@ func (d *ProfileDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 				Required:    true,
 			},
 			"uid": schema.StringAttribute{
-				Description: "Server-assigned UID for this profile. Use this as the value for `cobbler_profile.parent` or `cobbler_system.profile`.",
-				Computed:    true,
+				Description: "Server-assigned UID for this profile. Use this as the value for " +
+					"`cobbler_profile.parent` or `cobbler_system.profile`.",
+				Computed: true,
 			},
 			"autoinstall": schema.StringAttribute{
 				Description: "Template remote kickstarts or preseeds.",
@@ -54,12 +59,14 @@ func (d *ProfileDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 				Computed:    true,
 			},
 			"next_server_v4": schema.StringAttribute{
-				Description: "The next_server_v4 option is used for DHCP/PXE as the IP of the TFTP server from which network boot files are downloaded.",
-				Computed:    true,
+				Description: "The next_server_v4 option is used for DHCP/PXE as the IP of the TFTP server from " +
+					"which network boot files are downloaded.",
+				Computed: true,
 			},
 			"next_server_v6": schema.StringAttribute{
-				Description: "The next_server_v6 option is used for DHCP/PXE as the IP of the TFTP server from which network boot files are downloaded.",
-				Computed:    true,
+				Description: "The next_server_v6 option is used for DHCP/PXE as the IP of the TFTP server from " +
+					"which network boot files are downloaded.",
+				Computed: true,
 			},
 			"parent": schema.StringAttribute{
 				Description: "The Cobbler UID of the parent profile this profile inherits settings from.",
@@ -261,7 +268,11 @@ func (d *ProfileDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 	}
 }
 
-func (d *ProfileDataSource) Configure(_ context.Context, req datasource.ConfigureRequest, resp *datasource.ConfigureResponse) {
+func (d *ProfileDataSource) Configure(
+	_ context.Context,
+	req datasource.ConfigureRequest,
+	resp *datasource.ConfigureResponse,
+) {
 	if req.ProviderData == nil {
 		return
 	}
@@ -286,7 +297,13 @@ func (d *ProfileDataSource) Read(ctx context.Context, req datasource.ReadRequest
 		resp.Diagnostics.AddError("Error resolving Cobbler Profile uid", err.Error())
 		return
 	}
-	uid, ok := clientpkg.ResolveUnique(&resp.Diagnostics, "Profile", data.Name.ValueString(), matches, func(p *cobbler.Profile) string { return p.Uid })
+	uid, ok := clientpkg.ResolveUnique(
+		&resp.Diagnostics,
+		"Profile",
+		data.Name.ValueString(),
+		matches,
+		func(p *cobbler.Profile) string { return p.Uid },
+	)
 	if !ok {
 		return
 	}
